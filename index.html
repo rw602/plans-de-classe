@@ -239,6 +239,7 @@ function weekType(d=new Date()){const k=isoKey(d),P=S.prefs;if((P.weeksA||[]).in
 const wl=(t,short)=>(short?'sem. ':'Semaine ')+t;
 const byName=(a,b)=>a.name.localeCompare(b.name,'fr',{numeric:true});
 const edtClasses=()=>{const ids=new Set(S.slots.map(x=>x.cls));return S.classes.filter(c=>ids.has(c.id)).sort(byName)};
+const roomsOf=c=>{const ids=new Set(S.slots.filter(x=>x.cls===c.id).map(x=>x.room));return S.rooms.filter(r=>ids.has(r.id)).sort(byName)};
 const edtRooms=()=>{const ids=new Set(S.slots.map(x=>x.room));return S.rooms.filter(r=>ids.has(r.id)).sort(byName)};
 const hasAlt=()=>S.slots.some(s=>s.sem==='A'||s.sem==='B');
 const cmp=(a,b)=>a.d-b.d||a.s.localeCompare(b.s);
@@ -317,7 +318,8 @@ function move(a,b){
 function cur(){
   let c=cById(ctx.cls)||edtClasses()[0]||S.classes[0];
   if(!S.rooms.length){newRoom('Salle 1');save('rooms')}
-  let r=rById(ctx.room)||edtRooms()[0]||S.rooms[0];ctx.cls=c&&c.id;ctx.room=r.id;return{c,r};
+  const rs=c?roomsOf(c):[];let r=rById(ctx.room);
+  if(!r||(rs.length&&!rs.includes(r)))r=rs[0]||edtRooms()[0]||S.rooms[0];ctx.cls=c&&c.id;ctx.room=r.id;return{c,r};
 }
 function act(t){
   if(!sel){sel=t;renderPlan();return}
@@ -363,11 +365,11 @@ function renderPlan(){
   const placed=new Set(Object.values(p)),un=c.students.filter(s=>!placed.has(s.id)).sort((a,b)=>(a.nom+a.prenom).localeCompare(b.nom+b.prenom,'fr'));
   const {bad}=violations(c,p),isSel=(k,v2)=>sel&&sel.k===k&&sel.v===v2,selOcc=sel&&sel.k==='seat'&&p[sel.v];
   const opt=(arr,id)=>arr.map(o=>`<option value="${esc(o.id)}"${o.id===id?' selected':''}>${esc(o.name)}</option>`).join('');
-  const cl=edtClasses(),rl=edtRooms();if(!cl.includes(c))cl.push(c);if(!rl.includes(r))rl.push(r);
+  const cl=edtClasses(),rl=roomsOf(c);if(!cl.includes(c))cl.push(c);if(!rl.includes(r))rl.push(r);
   v.innerHTML=`<div class="head"><div><h1 class="ttl">${esc(c.name)} · ${esc(r.name)}</h1>
     <div class="when">${slot?`<b>${DAYS[slot.d]} ${slot.s}–${slot.e}</b>`:''}${ctx.status&&slot?`<span class="badge">${esc(ctx.status)}</span>`:''}</div></div>
     <div class="row">${hasAlt()?`<div class="seg" role="group" aria-label="Semaine affichée">${['A','B'].map(t=>`<button class="b${viewType()===t?' on':''}" data-a="wk${t}">${wl(t)}</button>`).join('')}</div>`:''}<div class="row" style="flex-wrap:nowrap"><button class="b" data-a="prev" aria-label="Cours précédent">‹</button><button class="b${auto?' pri':''}" data-a="now">Maintenant</button><button class="b" data-a="next" aria-label="Cours suivant">›</button></div></div></div>
-  <div class="pick"><label class="f">Classe<select id="pc">${opt(cl,c.id)}</select></label><label class="f">Salle<select id="pr">${opt(rl,r.id)}</select></label></div>
+  <div class="pick"><label class="f">Classe<select id="pc">${opt(cl,c.id)}</select></label>${rl.length>1?`<label class="f">Salle<select id="pr">${opt(rl,r.id)}</select></label>`:''}</div>
   <div class="planwrap">${roomGrid(c,r,p,{edit:true,bad,isSel})}
   <div class="side"><div class="card"><h2>Non placés (${un.length})</h2>
     <div class="chips" data-out="1">${un.map(s=>`<button class="chip${isSel('stu',s.id)?' sel':''}" data-stu="${s.id}" draggable="true">${esc(s.prenom)} ${esc(s.nom)}</button>`).join('')||(c.students.length?'':'<a href="#classes">Importer les élèves</a>')}</div>
@@ -490,7 +492,7 @@ function renderEdt(){
   const days=[1,2,3,4,5];if(L.some(s=>s.d===6))days.push(6);if(L.some(s=>s.d===7))days.push(7);
   const cn=id=>(cById(id)||{}).name||'Classe ?',rn=id=>(rById(id)||{}).name||'Sans salle';
   const impHtml=imp?(imp.groups.length?`<div class="card" style="margin-bottom:16px"><b>${imp.groups.length} créneaux trouvés. Classes à garder :</b>
-    <div class="ckl">${[...new Set(imp.groups.map(g=>g.cls))].sort().map(n=>`<label><input type="checkbox" data-ic="${esc(n)}" checked>${esc(n)}</label>`).join('')}</div>
+    <div class="ckl">${[...new Set(imp.groups.map(g=>g.cls))].sort().map(n=>`<label><input type="checkbox" data-ic="${esc(n)}"${(S.prefs.hidden||[]).includes(norm(n))?'':' checked'}>${esc(n)}</label>`).join('')}</div>
     <div class="row"><button class="b pri" data-a="impok">Importer</button><button class="b" data-a="impno">Annuler</button></div></div>`:`<p class="warnt" style="margin:0 0 16px">Aucun cours trouvé dans ce fichier.</p>`):'';
   v.innerHTML=`<div class="head"><h1 class="ttl">Import EDT</h1><label class="b pri file">Importer le fichier .ics<input type="file" id="icsf" accept=".ics,text/calendar"></label></div>${impHtml}
   ${L.length?`<div class="row wkrow"><span>Cette semaine est une</span><div class="seg" role="group" aria-label="Semaine en cours">${['A','B'].map(t=>`<button class="b${weekType()===t?' on':''}" data-a="set${t}">semaine ${t}</button>`).join('')}</div><button class="b" data-a="swapAB">Permuter A et B</button></div>
@@ -498,7 +500,8 @@ function renderEdt(){
   <button class="b" data-a="adds" style="margin-top:8px">+ Ajouter un créneau</button>`:imp?'':'<p class="mut">Importez le fichier iCal exporté de Pronote.</p>'}`;
 }
 function applyImport(replace){
-  const keep=new Set([...document.querySelectorAll('[data-ic]')].filter(x=>x.checked).map(x=>x.dataset.ic));
+  const boxes=[...document.querySelectorAll('[data-ic]')],keep=new Set(boxes.filter(x=>x.checked).map(x=>x.dataset.ic));
+  S.prefs.hidden=[...new Set((S.prefs.hidden||[]).filter(n=>!boxes.some(x=>x.checked&&norm(x.dataset.ic)===n)).concat(boxes.filter(x=>!x.checked).map(x=>norm(x.dataset.ic))))];
   const rows=imp.groups.filter(g=>keep.has(g.cls));
   if(S.prefs.demo){S={slots:[],rooms:[],classes:[],prefs:{flip:!!S.prefs.flip}};replace=true}
   const slots=rows.map(g=>{const c=classByName(g.cls,true),r=g.room?roomByName(g.room,true):null;return{id:rid(),d:g.d,s:g.s,e:g.e,cls:c.id,room:r?r.id:'',lab:g.lab,sem:g.sem}});
@@ -619,6 +622,7 @@ function renderClasses(){
     ${c.students.length>1?`<div class="card"><h2>Élèves à séparer</h2>
       <ul class="pairs">${c.sep.map(([a,b],i)=>{const A=c.students.find(s=>s.id===a),B=c.students.find(s=>s.id===b);return A&&B?`<li><span>${nm(A)} et ${nm(B)}</span><button class="b" data-dsep="${i}">Retirer</button></li>`:''}).join('')}</ul>
       <div class="sepf"><select id="sa" aria-label="Premier élève">${opts}</select><select id="sb" aria-label="Second élève">${opts}</select><button class="b" data-a="addsep">Ajouter</button></div></div>`:''}
+    <div><button class="b dan" data-a="hidec">Supprimer cette classe</button></div>
   </div>`;
 }
 const cv2=$('#v-classes');
@@ -634,6 +638,9 @@ cv2.addEventListener('click',async e=>{
   if(t.dataset.dsep){c.sep.splice(+t.dataset.dsep,1);save('classes');return renderClasses()}
   const a=t.dataset.a;
   if(a==='addst'){c.students.push({id:rid(),prenom:'',nom:''});save('classes');renderClasses();const ins=cv2.querySelectorAll('[data-f="prenom"]');ins[ins.length-1].focus();return}
+  if(a==='hidec'){if(!await ask(`Supprimer ${c.name} ? Ses cours disparaissent de l'emploi du temps et elle ne sera plus proposée, même après un nouvel import.`,'Supprimer',true))return;
+    S.prefs.hidden=[...new Set((S.prefs.hidden||[]).concat(norm(c.name)))];S.slots=S.slots.filter(x=>x.cls!==c.id);S.classes=S.classes.filter(x=>x.id!==c.id);selC=null;lastImp=null;
+    if(auto)setCtxFromNow();saveAll();toast(c.name+' supprimée');return renderClasses()}
   if(a==='addsep'){const x=$('#sa').value,y=$('#sb').value;if(x===y){toast('Choisissez deux élèves différents');return}if(!c.sep.some(p=>p.includes(x)&&p.includes(y)))c.sep.push([x,y]);save('classes');return renderClasses()}
 });
 cv2.addEventListener('change',async e=>{const t=e.target;
