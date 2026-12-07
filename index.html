@@ -93,7 +93,7 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mu
 .steps{padding-left:22px;margin:14px 0}.steps li{margin-bottom:6px}
 </style>
 <style>
-.showh{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px;margin-bottom:12px}
+.showh{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-bottom:12px}
 .showh .tm{font-size:clamp(26px,5vw,40px);font-weight:700;white-space:nowrap}
 .showh .cl{font-size:clamp(18px,3vw,26px);font-weight:700;color:var(--mut)}
 .room.show .seat{cursor:default;min-height:68px}.room.show .seat .p{font-size:16px}.room.show .seat .n{font-size:13px}
@@ -339,14 +339,23 @@ function roomGrid(c,r,p,o){
   return`<div class="room${o.edit?'':' show'}">${flip?'':front}<div class="grid" style="grid-template-columns:${C.map(x=>R.some(y=>seatSet.has(y+'-'+x))?'var(--sc)':'var(--ac)').join(' ')}">${cells}</div>${flip?front:''}</div>`;
 }
 const noEdt=`<p class="mut">Aucun emploi du temps.</p><a class="b pri" href="#edt">Import EDT</a>`;
+let shw=null; // null = cours actuel ; sinon {id, wk}
 function renderShow(){
   const v=$('#v-plan');if(!S.slots.length){v.innerHTML=noEdt;return}
-  const f=findCurrent();if(!f){v.innerHTML='<p class="mut">Aucun cours cette semaine.</p>';return}
-  const s=f.slot,c=cById(s.cls),r=rById(s.room)||edtRooms()[0]||S.rooms[0];
-  const today=(new Date().getDay()+6)%7+1;
-  if(!c||!r){v.innerHTML='<p class="mut">Cours sans classe ou sans salle.</p>';return}
-  v.innerHTML=`<div class="showh"><span class="tm">${s.d===today?'':DAYS[s.d]+' '}${s.s}–${s.e}</span><span class="cl">${esc(c.name)} · ${esc(r.name)}</span>${f.status!=='En cours'?`<span class="badge">${esc(f.status)}</span>`:''}</div>${roomGrid(c,r,cleanPlan(c,r),{edit:false})}`;
+  let s,wk,status='';
+  if(shw){wk=shw.wk;s=active(wk).find(x=>x.id===shw.id);if(!s)shw=null}
+  if(!shw){const f=findCurrent();if(!f){v.innerHTML='<p class="mut">Aucun cours cette semaine.</p>';return}s=f.slot;wk=f.wk||weekType();status=f.status}
+  const c=cById(s.cls),r=rById(s.room)||edtRooms()[0]||S.rooms[0],today=(new Date().getDay()+6)%7+1;
+  const nav=`<div class="row" style="flex-wrap:nowrap;margin-left:auto"><button class="b" data-a="sprev" aria-label="Cours précédent">‹</button>${shw?'<button class="b pri" data-a="snow">Maintenant</button>':''}<button class="b" data-a="snext" aria-label="Cours suivant">›</button></div>`;
+  if(!c||!r){v.innerHTML=`<div class="showh">${nav}</div><p class="mut">Cours sans classe ou sans salle.</p>`;return}
+  v.innerHTML=`<div class="showh"><span class="tm">${!shw&&s.d===today?'':DAYS[s.d]+' '}${s.s}–${s.e}</span><span class="cl">${esc(c.name)} · ${esc(r.name)}</span>${shw&&hasAlt()?`<span class="tag" style="margin:0">${wl(wk)}</span>`:''}${status&&status!=='En cours'?`<span class="badge">${esc(status)}</span>`:''}${nav}</div>${roomGrid(c,r,cleanPlan(c,r),{edit:false})}`;
+  v.dataset.cur=s.id;v.dataset.wk=wk;
 }
+$('#v-plan').addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t)return;const a=t.dataset.a,v=$('#v-plan');
+  if(a==='snow'){shw=null;return renderShow()}
+  if(a==='sprev'||a==='snext'){let wk=v.dataset.wk||weekType(),L=active(wk);if(!L.length)return;let i=L.findIndex(x=>x.id===v.dataset.cur);
+    i+=a==='snext'?1:-1;if(i>=L.length||i<0){wk=hasAlt()?other(wk):wk;L=active(wk);if(!L.length)return;i=a==='snext'?0:L.length-1}
+    shw={id:L[i].id,wk};renderShow()}});
 function renderPlan(){
   const v=$('#v-modifier');if(!S.slots.length){v.innerHTML=noEdt;return}
   const {c,r}=cur();if(!c){v.innerHTML=noEdt;return}
@@ -575,7 +584,7 @@ function guessMap(rows){
   else{const r=rows[0];if(r.length>=2&&!/\d/.test(r[1])&&!/\d/.test(r[0])){m.nom=0;m.prenom=1}else m.full=0}
   return m;
 }
-let lastImp=null;
+let lastImp=null,pasteOpen=false;
 function csvToStudents(rows,m){const out=[];
   for(const r of (m.head?rows.slice(1):rows)){let nom='',prenom='';
     if(m.full>=0){const x=parseNames(r[m.full]||'')[0];if(!x)continue;nom=x.nom;prenom=x.prenom}
@@ -602,7 +611,8 @@ function renderClasses(){
   const nm=s=>esc((s.prenom+' '+s.nom).trim()),opts=c.students.map(s=>`<option value="${s.id}">${nm(s)}</option>`).join('');
   v.innerHTML=`${head}<div class="tabs">${L.map(x=>`<button class="li${x.id===selC?' on':''}" data-c="${x.id}"><span>${esc(x.name)}</span><span>${x.students.length}</span></button>`).join('')}</div>
   <div class="detail" style="max-width:760px">
-    <div class="head" style="margin:0"><h2 style="font-size:24px;margin:0">${esc(c.name)}</h2><label class="b pri file">Importer un CSV<input type="file" id="csvf" accept=".csv,.txt,text/csv"></label></div>
+    <div class="head" style="margin:0"><h2 style="font-size:24px;margin:0">${esc(c.name)}</h2><div class="row"><button class="b" data-a="pastego">Coller une liste</button><label class="b pri file">Importer un CSV<input type="file" id="csvf" accept=".csv,.txt,text/csv"></label></div></div>
+    ${pasteOpen?`<div class="card"><textarea id="paste" rows="6" placeholder="Collez ici la liste (un élève par ligne : NOM Prénom)"></textarea><div class="row" style="margin-top:8px"><button class="b pri" data-a="pasteok">Remplacer la liste</button><button class="b" data-a="pasteno">Annuler</button></div></div>`:''}
     ${lastImp&&lastImp.c===c.id?`<p class="note" style="margin:0">Importé depuis ${esc(lastImp.file)}. <button class="b" data-a="undoimp">Annuler l'import</button></p>`:''}
     <div>${c.students.length?`<table class="stu"><thead><tr><th>Prénom</th><th>Nom</th><th>Devant</th><th></th></tr></thead><tbody>${c.students.map(s=>`<tr><td><input data-sid="${s.id}" data-f="prenom" value="${esc(s.prenom)}" aria-label="Prénom"></td><td><input data-sid="${s.id}" data-f="nom" value="${esc(s.nom)}" aria-label="Nom"></td><td><input type="checkbox" data-sid="${s.id}" data-f="dev"${s.dev?' checked':''} aria-label="Placer devant"></td><td><button class="b" data-del="${s.id}" aria-label="Supprimer">✕</button></td></tr>`).join('')}</tbody></table>`:'<p class="mut" style="margin:0">Aucun élève.</p>'}
       <button class="b" data-a="addst" style="margin-top:8px">+ Ajouter un élève</button></div>
@@ -615,7 +625,11 @@ const cv2=$('#v-classes');
 cv2.addEventListener('click',async e=>{
   const t=e.target.closest('[data-c],[data-a],[data-del],[data-dsep]');if(!t)return;const c=cById(selC);
   if(t.dataset.a==='undoimp'&&lastImp&&c&&lastImp.c===c.id){c.students=lastImp.students;c.sep=lastImp.sep;lastImp=null;save('classes');toast('Import annulé');return renderClasses()}
-  if(t.dataset.c){selC=t.dataset.c;lastImp=null;return renderClasses()}
+  if(t.dataset.c){selC=t.dataset.c;lastImp=null;pasteOpen=false;return renderClasses()}
+  if(t.dataset.a==='pastego'){pasteOpen=true;renderClasses();const x=$('#paste');if(x)x.focus();return}
+  if(t.dataset.a==='pasteno'){pasteOpen=false;return renderClasses()}
+  if(t.dataset.a==='pasteok'){const got=parseNames($('#paste').value);if(!got.length){toast('Aucun nom reconnu');return}
+    lastImp={c:c.id,students:clone(c.students),sep:clone(c.sep),file:'le collage'};mergeStudents(c,got,true);pasteOpen=false;save('classes');toast(got.length+' élèves dans '+c.name);return renderClasses()}
   if(t.dataset.del){c.students=c.students.filter(s=>s.id!==t.dataset.del);c.sep=c.sep.filter(p=>!p.includes(t.dataset.del));save('classes');return renderClasses()}
   if(t.dataset.dsep){c.sep.splice(+t.dataset.dsep,1);save('classes');return renderClasses()}
   const a=t.dataset.a;
@@ -698,9 +712,9 @@ function route(){const h=location.hash.slice(1),t=TABS.includes(h)?h:'plan';
   document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+t));
   document.querySelectorAll('.top nav a').forEach(a=>a.getAttribute('href')==='#'+t?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   if(t==='modifier'&&auto)setCtxFromNow();R[t]();}
-window.addEventListener('hashchange',()=>{sel=null;route()});
+window.addEventListener('hashchange',()=>{sel=null;shw=null;route()});
 setInterval(()=>{if($('#ov').classList.contains('on'))return;
-  if($('#v-plan').classList.contains('on'))return renderShow();
+  if($('#v-plan').classList.contains('on')){if(!shw)renderShow();return}
   if(!auto||sel||!$('#v-modifier').classList.contains('on'))return;const b=ctx.slotId+ctx.status;setCtxFromNow();if(ctx.slotId+ctx.status!==b)renderPlan()},30000);
 
 loadLocal();normalize();setCtxFromNow();route();setSt('Enregistré sur cet appareil');
