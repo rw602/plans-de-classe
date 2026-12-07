@@ -46,14 +46,14 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mu
 .top nav a{flex:none;color:#fff;opacity:.82;text-decoration:none;padding:0 12px;min-height:44px;display:inline-flex;align-items:center;border-radius:8px;white-space:nowrap}
 .top nav a[aria-current]{opacity:1;background:rgba(255,255,255,.13);box-shadow:inset 0 -3px var(--chalk)}
 #st{margin-left:auto;font-size:13px;opacity:.85}
-@media(max-width:720px){.top nav{order:3;width:100%}}
 .view{display:none;padding:22px max(4vw,14px) 56px;max-width:1320px;margin:0 auto}.view.on{display:block}
+@media(max-width:720px){.top{padding:6px 8px}.brand,#st{display:none}.top nav{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}.top nav a{white-space:normal;justify-content:center;text-align:center;font-size:13.5px;line-height:1.15;padding:4px;min-height:42px}.view{padding:14px 10px 40px}}
 </style>
 <header class="top">
   <div class="brand"><i></i>Plans de classe</div>
   <div id="st">Chargement…</div>
   <nav aria-label="Sections">
-    <a href="#plan">Plan</a><a href="#edt">Import EDT</a><a href="#classes">Import élèves</a><a href="#salles">Paramétrage des salles</a><a href="#sauvegarde">Sauvegarde</a>
+    <a href="#plan">Afficher le plan</a><a href="#modifier">Modifier les plans</a><a href="#edt">Import EDT</a><a href="#classes">Import élèves</a><a href="#salles">Paramétrage des salles</a><a href="#sauvegarde">Sauvegarde</a>
   </nav>
 </header>
 
@@ -85,14 +85,24 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mu
 .chips{display:flex;flex-wrap:wrap;gap:6px;min-height:44px;border-radius:10px}
 .chips.over{outline:3px dashed var(--sel)}
 .chip{min-height:40px;padding:4px 10px;border-radius:8px;background:var(--wood);border:1px solid var(--woodE);font:inherit;font-size:14px;cursor:pointer;color:var(--ink)}
-.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}.acts .b{white-space:normal;line-height:1.15;padding:6px 10px}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}.acts .b{white-space:normal;line-height:1.15;padding:6px 10px}
 .warnt{color:var(--bad);font-size:14px;margin:8px 0 0}
 .note{font-size:14px;color:var(--mut);display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px}
 .welcome{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:center}
 @media(max-width:800px){.welcome{grid-template-columns:minmax(0,1fr)}}
 .steps{padding-left:22px;margin:14px 0}.steps li{margin-bottom:6px}
 </style>
+<style>
+.showh{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px;margin-bottom:12px}
+.showh .tm{font-size:clamp(26px,5vw,40px);font-weight:700;white-space:nowrap}
+.showh .cl{font-size:clamp(18px,3vw,26px);font-weight:700;color:var(--mut)}
+.room.show .seat{cursor:default;min-height:68px}.room.show .seat .p{font-size:16px}.room.show .seat .n{font-size:13px}
+@media(max-width:600px){.room.show .seat{min-height:54px}.room.show .seat .p{font-size:12.5px}.room.show .seat .n{font-size:10px}}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}.tabs .li{flex:none}
+.wkrow{margin:0 0 16px}
+</style>
 <section class="view" id="v-plan" aria-live="polite"></section>
+<section class="view" id="v-modifier"></section>
 
 <style>
 .imp{margin:16px 0 22px}
@@ -226,7 +236,10 @@ function isoWeek(d){const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.get
 const isoKey=d=>{const t=new Date(d.getFullYear(),d.getMonth(),d.getDate()+3-(d.getDay()+6)%7);return t.getFullYear()+'-'+pad(isoWeek(d))};
 const other=t=>t==='A'?'B':'A';
 function weekType(d=new Date()){const k=isoKey(d),P=S.prefs;if((P.weeksA||[]).includes(k))return'A';if((P.weeksB||[]).includes(k))return'B';const r=P.ref||{w:0,t:'A'};return (isoWeek(d)-r.w)%2===0?r.t:other(r.t)}
-const wl=(t,short)=>(short?'sem. ':'Semaine ')+(S.prefs.lab==='ab'?t:(t==='A'?'paire':'impaire'));
+const wl=(t,short)=>(short?'sem. ':'Semaine ')+t;
+const byName=(a,b)=>a.name.localeCompare(b.name,'fr',{numeric:true});
+const edtClasses=()=>{const ids=new Set(S.slots.map(x=>x.cls));return S.classes.filter(c=>ids.has(c.id)).sort(byName)};
+const edtRooms=()=>{const ids=new Set(S.slots.map(x=>x.room));return S.rooms.filter(r=>ids.has(r.id)).sort(byName)};
 const hasAlt=()=>S.slots.some(s=>s.sem==='A'||s.sem==='B');
 const cmp=(a,b)=>a.d-b.d||a.s.localeCompare(b.s);
 const GEN={rangees:{n:'Rangées',l:['Rangs','Tables par rang','Places par table'],d:[5,3,2]},ilots:{n:'Îlots',l:["Lignes d'îlots",'Îlots par ligne','Places par îlot (4 ou 6)'],d:[2,3,4]},u:{n:'En U',l:['Places au fond','Places par côté'],d:[6,5]}};
@@ -302,9 +315,9 @@ function move(a,b){
   for(const k in p)if(p[k]===id)delete p[k];p[seat]=id;return true;
 }
 function cur(){
-  let c=cById(ctx.cls)||S.classes[0];
+  let c=cById(ctx.cls)||edtClasses()[0]||S.classes[0];
   if(!S.rooms.length){newRoom('Salle 1');save('rooms')}
-  let r=rById(ctx.room)||S.rooms[0];ctx.cls=c&&c.id;ctx.room=r.id;return{c,r};
+  let r=rById(ctx.room)||edtRooms()[0]||S.rooms[0];ctx.cls=c&&c.id;ctx.room=r.id;return{c,r};
 }
 function act(t){
   if(!sel){sel=t;renderPlan();return}
@@ -314,58 +327,54 @@ function act(t){
 }
 
 /* ---------- plan : affichage ---------- */
-function miniRoom(){const g=gen('rangees',4,3,2);let h='';for(let r=0;r<g.rows;r++)for(let c=0;c<g.cols;c++)h+=g.seats.includes(r+'-'+c)?'<div class="seat empty" style="min-height:44px"></div>':'<div></div>';return`<div class="room" aria-hidden="true"><div class="front"><div class="board">Tableau</div><div class="desk">Bureau</div></div><div class="grid" style="--c:${g.cols};grid-template-columns:repeat(${g.cols},minmax(28px,1fr))">${h}</div></div>`}
-function renderPlan(){
-  const v=$('#v-plan');
-  if(!S.classes.length){
-    v.innerHTML=`<div class="welcome"><div><h1 class="ttl">Le bon plan, dans la bonne salle, au bon moment</h1>
-    <p class="mut">Importez votre emploi du temps Pronote : la page affiche d'elle-même le plan de la classe que vous avez maintenant, dans la salle où vous êtes.</p>
-    <ol class="steps"><li>Import EDT : le fichier iCal exporté de Pronote.</li><li>Import élèves : un fichier CSV par classe.</li><li>Paramétrage des salles : la disposition des tables, salle par salle.</li><li>Placement : à la main ou au hasard, avec vos contraintes.</li></ol>
-    <div class="row"><a class="b pri" href="#edt">Importer l'emploi du temps</a><a class="b" href="#classes">Importer des élèves</a><button class="b" data-a="demo">Essayer avec un exemple</button></div></div>${miniRoom()}</div>`;
-    return;
-  }
-  const {c,r}=cur(),p=cleanPlan(c,r),slot=S.slots.find(s=>s.id===ctx.slotId&&s.cls===c.id);
+function roomGrid(c,r,p,o){
   const sm={};c.students.forEach(s=>sm[s.id]=s);
-  const placed=new Set(Object.values(p)),un=c.students.filter(s=>!placed.has(s.id)).sort((a,b)=>(a.nom+a.prenom).localeCompare(b.nom+b.prenom,'fr'));
-  const {bad}=violations(c,p),flip=!!S.prefs.flip,seatSet=new Set(r.seats);
+  const flip=!!S.prefs.flip,seatSet=new Set(r.seats),bad=o.bad||new Set(),isSel=o.isSel||(()=>false);
   const R=[...Array(r.rows).keys()],C=[...Array(r.cols).keys()];if(flip){R.reverse();C.reverse()}
-  const isSel=(k,v2)=>sel&&sel.k===k&&sel.v===v2;
   let cells='';
   for(const y of R)for(const x of C){const k=y+'-'+x;if(!seatSet.has(k)){cells+='<div class="cell"></div>';continue}
-    const s=sm[p[k]];
-    cells+=`<button class="seat${s?'':' empty'}${isSel('seat',k)?' sel':''}${bad.has(k)?' warn':''}" data-seat="${k}" draggable="${s?'true':'false'}" aria-label="${s?esc(s.prenom+' '+s.nom):'Place libre'}">${s?`<span class="p">${esc(s.prenom||s.nom)}</span><span class="n">${esc(s.prenom?s.nom:'')}</span>`:'<span class="n">libre</span>'}</button>`}
+    const s=sm[p[k]],lab=s?`<span class="p">${esc(s.prenom||s.nom)}</span><span class="n">${esc(s.prenom?s.nom:'')}</span>`:(o.edit?'<span class="n">libre</span>':'');
+    cells+=o.edit?`<button class="seat${s?'':' empty'}${isSel('seat',k)?' sel':''}${bad.has(k)?' warn':''}" data-seat="${k}" draggable="${s?'true':'false'}" aria-label="${s?esc(s.prenom+' '+s.nom):'Place libre'}">${lab}</button>`:`<div class="seat${s?'':' empty'}">${lab}</div>`}
   const front=`<div class="front${flip?' down':''}"><div class="board">Tableau</div><div class="desk">Bureau</div></div>`;
-  const selOcc=sel&&sel.k==='seat'&&p[sel.v];
+  return`<div class="room${o.edit?'':' show'}">${flip?'':front}<div class="grid" style="grid-template-columns:${C.map(x=>R.some(y=>seatSet.has(y+'-'+x))?'var(--sc)':'var(--ac)').join(' ')}">${cells}</div>${flip?front:''}</div>`;
+}
+const noEdt=`<p class="mut">Aucun emploi du temps.</p><a class="b pri" href="#edt">Import EDT</a>`;
+function renderShow(){
+  const v=$('#v-plan');if(!S.slots.length){v.innerHTML=noEdt;return}
+  const f=findCurrent();if(!f){v.innerHTML='<p class="mut">Aucun cours cette semaine.</p>';return}
+  const s=f.slot,c=cById(s.cls),r=rById(s.room)||edtRooms()[0]||S.rooms[0];
+  const today=(new Date().getDay()+6)%7+1;
+  if(!c||!r){v.innerHTML='<p class="mut">Cours sans classe ou sans salle.</p>';return}
+  v.innerHTML=`<div class="showh"><span class="tm">${s.d===today?'':DAYS[s.d]+' '}${s.s}–${s.e}</span><span class="cl">${esc(c.name)} · ${esc(r.name)}</span>${f.status!=='En cours'?`<span class="badge">${esc(f.status)}</span>`:''}</div>${roomGrid(c,r,cleanPlan(c,r),{edit:false})}`;
+}
+function renderPlan(){
+  const v=$('#v-modifier');if(!S.slots.length){v.innerHTML=noEdt;return}
+  const {c,r}=cur();if(!c){v.innerHTML=noEdt;return}
+  const p=cleanPlan(c,r),slot=S.slots.find(s=>s.id===ctx.slotId&&s.cls===c.id);
+  const placed=new Set(Object.values(p)),un=c.students.filter(s=>!placed.has(s.id)).sort((a,b)=>(a.nom+a.prenom).localeCompare(b.nom+b.prenom,'fr'));
+  const {bad}=violations(c,p),isSel=(k,v2)=>sel&&sel.k===k&&sel.v===v2,selOcc=sel&&sel.k==='seat'&&p[sel.v];
   const opt=(arr,id)=>arr.map(o=>`<option value="${esc(o.id)}"${o.id===id?' selected':''}>${esc(o.name)}</option>`).join('');
-  v.innerHTML=`${S.prefs.demo?`<p class="note">Données d'exemple, noms fictifs. <button class="b" data-a="wipe">Effacer l'exemple</button></p>`:''}
-  <div class="head"><div><h1 class="ttl">${esc(c.name)} · ${esc(r.name)}</h1>
-    <div class="when">${slot?`<b>${DAYS[slot.d]} ${slot.s}–${slot.e}</b>${slot.lab?`<span class="mut">${esc(slot.lab)}</span>`:''}`:`<span class="mut">${S.slots.length?'Plan choisi à la main':'Aucun emploi du temps importé'}</span>`}${ctx.status&&slot?`<span class="badge">${esc(ctx.status)}</span>`:''}${hasAlt()?`<span class="tag" style="margin:0">${wl(viewType())}${ctx.wk?' (aperçu)':''}</span>`:''}</div></div>
-    ${S.slots.length?`<div class="row">${hasAlt()?`<div class="seg" role="group" aria-label="Semaine affichée">${['A','B'].map(t=>`<button class="b${viewType()===t?' on':''}" data-a="wk${t}" title="${t===weekType()?'Cette semaine':'Autre semaine'}">${wl(t)}</button>`).join('')}</div>`:''}<button class="b" data-a="prev" aria-label="Cours précédent">‹</button><button class="b${auto?' pri':''}" data-a="now">Maintenant</button><button class="b" data-a="next" aria-label="Cours suivant">›</button></div>`:''}</div>
-  <div class="pick"><label class="f">Classe<select id="pc">${opt(S.classes,c.id)}</select></label><label class="f">Salle<select id="pr">${opt(S.rooms,r.id)}</select></label></div>
-  <div class="planwrap"><div class="room">${flip?'':front}<div class="grid" style="grid-template-columns:${C.map(x=>R.some(y=>seatSet.has(y+'-'+x))?'var(--sc)':'var(--ac)').join(' ')}">${cells}</div>${flip?front:''}</div>
-  <div class="side">
-    <div class="card"><h2>Non placés (${un.length})</h2>
-      <div class="chips" data-out="1">${un.length?un.map(s=>`<button class="chip${isSel('stu',s.id)?' sel':''}" data-stu="${s.id}" draggable="true">${esc(s.prenom)} ${esc(s.nom)}</button>`).join(''):`<span class="mut">${c.students.length?'Tous les élèves sont placés.':'Aucun élève : importez-les dans « Import élèves ».'}</span>`}</div>
-      <p class="mut" style="font-size:14px;margin:10px 0 0">${placed.size} placés · ${r.seats.length} places</p>
-      ${c.students.length>r.seats.length?`<p class="warnt">Plus d'élèves (${c.students.length}) que de places : ajoutez des tables dans « Paramétrage des salles ».</p>`:''}
-      ${bad.size?`<p class="warnt">Des élèves à séparer sont voisins (bordure rouge).</p>`:''}</div>
-    <div class="card"><h2>Placer</h2><div class="acts">
-      <button class="b pri" data-a="rand">Au hasard</button><button class="b" data-a="alpha">Ordre alphabétique</button>
-      <button class="b" data-a="fill"${un.length?'':' disabled'}>Compléter</button><button class="b" data-a="remove"${selOcc?'':' disabled'}>Retirer l'élève</button>
-      <button class="b" data-a="clear"${placed.size?'':' disabled'}>Vider le plan</button><button class="b" data-a="flip">${flip?'Tableau en haut':'Tableau en bas'}</button>
-      <button class="b" data-a="png" style="grid-column:1/-1">Télécharger l'image du plan</button></div>
-      <p class="mut" style="font-size:14px;margin:10px 0 0">Touchez un élève puis une place pour l'y mettre, ou deux places pour les échanger. Sur ordinateur, glissez-déposez. « Au hasard » respecte les élèves notés « devant » et les paires à séparer.</p></div>
+  const cl=edtClasses(),rl=edtRooms();if(!cl.includes(c))cl.push(c);if(!rl.includes(r))rl.push(r);
+  v.innerHTML=`<div class="head"><div><h1 class="ttl">${esc(c.name)} · ${esc(r.name)}</h1>
+    <div class="when">${slot?`<b>${DAYS[slot.d]} ${slot.s}–${slot.e}</b>`:''}${ctx.status&&slot?`<span class="badge">${esc(ctx.status)}</span>`:''}</div></div>
+    <div class="row">${hasAlt()?`<div class="seg" role="group" aria-label="Semaine affichée">${['A','B'].map(t=>`<button class="b${viewType()===t?' on':''}" data-a="wk${t}">${wl(t)}</button>`).join('')}</div>`:''}<div class="row" style="flex-wrap:nowrap"><button class="b" data-a="prev" aria-label="Cours précédent">‹</button><button class="b${auto?' pri':''}" data-a="now">Maintenant</button><button class="b" data-a="next" aria-label="Cours suivant">›</button></div></div></div>
+  <div class="pick"><label class="f">Classe<select id="pc">${opt(cl,c.id)}</select></label><label class="f">Salle<select id="pr">${opt(rl,r.id)}</select></label></div>
+  <div class="planwrap">${roomGrid(c,r,p,{edit:true,bad,isSel})}
+  <div class="side"><div class="card"><h2>Non placés (${un.length})</h2>
+    <div class="chips" data-out="1">${un.map(s=>`<button class="chip${isSel('stu',s.id)?' sel':''}" data-stu="${s.id}" draggable="true">${esc(s.prenom)} ${esc(s.nom)}</button>`).join('')||(c.students.length?'':'<a href="#classes">Importer les élèves</a>')}</div>
+    ${c.students.length>r.seats.length?`<p class="warnt">${c.students.length} élèves pour ${r.seats.length} places.</p>`:''}${bad.size?`<p class="warnt">Élèves à séparer côte à côte (en rouge).</p>`:''}
+    <div class="acts"><button class="b pri" data-a="rand">Au hasard</button><button class="b" data-a="alpha">Alphabétique</button>
+      <button class="b" data-a="fill"${un.length?'':' disabled'}>Compléter</button><button class="b" data-a="remove"${selOcc?'':' disabled'}>Retirer</button>
+      <button class="b" data-a="clear"${placed.size?'':' disabled'}>Vider</button><button class="b" data-a="png">Image</button></div></div>
   </div></div>`;
 }
-const pv=$('#v-plan');
+const pv=$('#v-modifier');
 pv.addEventListener('click',async e=>{
   const t=e.target.closest('[data-seat],[data-stu],[data-a],[data-out]');if(!t)return;
   if(t.dataset.seat)return act({k:'seat',v:t.dataset.seat});
   if(t.dataset.stu)return act({k:'stu',v:t.dataset.stu});
   if(t.dataset.out){if(sel&&sel.k==='seat'){move(sel,{k:'out'});sel=null;save('classes');renderPlan()}return}
   const a=t.dataset.a;
-  if(a==='demo'){demo();return}
-  if(a==='wipe'){if(await ask("Effacer toutes les données d'exemple ?",'Effacer',true)){S={slots:[],rooms:[],classes:[],prefs:{flip:true,v2:true}};saveAll();ctx={slotId:null,cls:null,room:null,status:''};renderPlan()}return}
   if(a==='wkA'||a==='wkB')return viewWeek(a.slice(2));
   if(a==='prev')return step(-1);if(a==='next')return step(1);
   if(a==='now'){auto=true;setCtxFromNow();return renderPlan()}
@@ -392,8 +401,11 @@ pv.addEventListener('dragend',()=>{drag=null;pv.querySelectorAll('.over').forEac
 /* ---------- enregistrer un fichier ---------- */
 async function saveFile(name,data,type){
   const blob=data instanceof Blob?data:new Blob([data],{type});
+  let dl=null;try{dl=window.claude&&window.claude.use&&await claude.use('downloads')}catch(_){}
+  if(dl){try{await dl.save({filename:name,data:blob});return'ok'}catch(e){return e&&(e.code==='declined'||e.code==='rate_limited')?'abort':'fail'}}
   try{const f=new File([blob],name,{type});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name});return'ok'}}
   catch(e){if(e&&e.name==='AbortError')return'abort'}
+  if(window.claude)return'fail';
   try{const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);return'ok'}catch(_){return'fail'}
 }
 /* ---------- image PNG ---------- */
@@ -421,8 +433,8 @@ async function exportPng(){
     durl=cv.toDataURL('image/png');blob=await new Promise(res=>cv.toBlob(res,'image/png'));
   }catch(e){toast("Impossible de créer l'image");return}
   const name=('Plan '+c.name+' '+r.name).replace(/[^\p{L}\p{N} ._-]/gu,'').trim()+'.png';
-  if(blob){const r0=await saveFile(name,blob,'image/png');if(r0!=='fail')return}
-  openDlg(`<h2>Image du plan</h2><p class="mut" style="margin:0">Appui long (ou clic droit) sur l'image pour l'enregistrer ou l'imprimer.</p><img src="${durl}" alt="Plan de ${esc(c.name)}" style="width:100%;border:1px solid var(--line);border-radius:8px"><div class="row"><button class="b" data-r="0">Fermer</button></div>`);
+  if(blob){const r0=await saveFile(name,blob,'image/png');if(r0==='ok'){toast('Image enregistrée');return}if(r0==='abort')return}
+  openDlg(`<h2>Image du plan</h2><p class="mut" style="margin:0">Appui long (ou clic droit) sur l'image pour l'enregistrer.</p><img src="${durl}" alt="Plan de ${esc(c.name)}" style="width:100%;border:1px solid var(--line);border-radius:8px"><div class="row"><button class="b" data-r="0">Fermer</button></div>`);
 }
 
 /* ---------- emploi du temps ---------- */
@@ -463,27 +475,18 @@ function readICS(txt){
   const both=[...A].filter(k=>B.has(k));both.forEach(k=>{A.delete(k);B.delete(k)});
   return{groups:out.sort(cmp),weeksA:[...A],weeksB:[...B]};
 }
-let imp=null,edtF='all';
+let imp=null;
 function renderEdt(){
-  const v=$('#v-edt'),L=S.slots.filter(s=>edtF==='all'||s.sem==='toutes'||s.sem===edtF).sort(cmp),f=findCurrent(),nowId=f&&f.status==='En cours'?f.slot.id:null;
+  const v=$('#v-edt'),L=S.slots.slice().sort(cmp),f=findCurrent(),nowId=f&&f.status==='En cours'?f.slot.id:null;
   const days=[1,2,3,4,5];if(L.some(s=>s.d===6))days.push(6);if(L.some(s=>s.d===7))days.push(7);
   const cn=id=>(cById(id)||{}).name||'Classe ?',rn=id=>(rById(id)||{}).name||'Sans salle';
-  const w=isoWeek(new Date());
-  const nAlt=imp?imp.groups.filter(g=>g.sem!=='toutes').length:0;
-  const impHtml=imp?(imp.groups.length?`<div class="card" style="margin-top:12px;background:var(--bg)"><b>${imp.groups.length} créneaux hebdomadaires trouvés${nAlt?`, dont ${nAlt} une semaine sur deux`:''}.</b><p class="mut" style="margin:4px 0">Décochez ce qui n'est pas une classe à placer (permanence, réunion…).</p>
+  const impHtml=imp?(imp.groups.length?`<div class="card" style="margin-bottom:16px"><b>${imp.groups.length} créneaux trouvés. Classes à garder :</b>
     <div class="ckl">${[...new Set(imp.groups.map(g=>g.cls))].sort().map(n=>`<label><input type="checkbox" data-ic="${esc(n)}" checked>${esc(n)}</label>`).join('')}</div>
-    <div class="row"><button class="b pri" data-a="impok">Remplacer mon emploi du temps</button><button class="b" data-a="impadd">Ajouter aux créneaux existants</button><button class="b" data-a="impno">Annuler</button></div></div>`:`<p class="warnt">Aucun cours trouvé dans ce fichier. Vérifiez qu'il s'agit bien de l'export iCal (.ics) de Pronote.</p>`):'';
-  v.innerHTML=`<div class="head"><div><h1 class="ttl">Import EDT</h1><p class="mut" style="margin:6px 0 0">Semaine ${w} : ${wl(weekType()).replace('Semaine ','semaine ')}. Touchez un créneau pour le modifier.</p></div><button class="b pri" data-a="adds">+ Ajouter un créneau</button></div>
-  <div class="card imp"><h2>Semaines paires et impaires</h2>
-    <p class="mut" style="margin:0 0 10px;font-size:15px">Un cours peut avoir lieu toutes les semaines ou une semaine sur deux. Par défaut, l'alternance suit le numéro de la semaine${S.prefs.weeksA&&S.prefs.weeksA.length?", sauf pour les semaines lues dans le fichier Pronote":''}. Si elle se décale (après des vacances, par exemple), corrigez la semaine en cours : les suivantes suivront.</p>
-    <div class="row" style="margin-bottom:10px"><span>Cette semaine est une</span><div class="seg" role="group" aria-label="Type de la semaine en cours">${['A','B'].map(t=>`<button class="b${weekType()===t?' on':''}" data-a="set${t}">${wl(t).replace('Semaine ','semaine ')}</button>`).join('')}</div></div>
-    <div class="row"><label class="f" style="width:220px">Appellation<select id="wlab"><option value="pi"${S.prefs.lab!=='ab'?' selected':''}>Paire / impaire</option><option value="ab"${S.prefs.lab==='ab'?' selected':''}>Semaine A / semaine B</option></select></label>
-    <label class="f" style="width:220px">Afficher<select id="edtf"><option value="all">Toutes les semaines</option><option value="A"${edtF==='A'?' selected':''}>${wl('A')}</option><option value="B"${edtF==='B'?' selected':''}>${wl('B')}</option></select></label>
-    ${hasAlt()?`<button class="b" data-a="swapAB" style="align-self:flex-end">Inverser les deux semaines</button>`:''}</div></div>
-  <div class="card imp"><h2>Importer depuis Pronote</h2>
-    <ol class="steps"><li>Dans Pronote, ouvrez votre emploi du temps et cliquez sur l'icône d'export <b>iCal</b>.</li><li>Ouvrez le lien proposé dans votre navigateur : un fichier <b>.ics</b> se télécharge.</li><li>Choisissez ce fichier ici. Les classes et les salles sont créées d'elles-mêmes.</li></ol>
-    <label class="b file">Choisir le fichier .ics<input type="file" id="icsf" accept=".ics,text/calendar"></label>${impHtml}</div>
-  ${L.length?`<div class="week" style="--d:${days.length}">${days.map(d=>`<div class="day"><h3>${DAYS[d]}</h3>${L.filter(s=>s.d===d).map(s=>`<button class="slot${s.id===nowId?' now':''}" data-s="${s.id}"><span class="t">${s.s}<small>${s.e}</small></span><span class="c">${esc(cn(s.cls))}${s.sem!=='toutes'?`<span class="tag">${wl(s.sem,true)}</span>`:''}</span><span class="r">${esc(rn(s.room))}</span>${s.lab?`<span class="l">${esc(s.lab)}</span>`:''}</button>`).join('')||'<p class="mut" style="font-size:14px">Rien</p>'}</div>`).join('')}</div>`:`<p class="mut">Aucun créneau pour l'instant : importez le fichier de Pronote ou ajoutez vos cours à la main.</p>`}`;
+    <div class="row"><button class="b pri" data-a="impok">Importer</button><button class="b" data-a="impno">Annuler</button></div></div>`:`<p class="warnt" style="margin:0 0 16px">Aucun cours trouvé dans ce fichier.</p>`):'';
+  v.innerHTML=`<div class="head"><h1 class="ttl">Import EDT</h1><label class="b pri file">Importer le fichier .ics<input type="file" id="icsf" accept=".ics,text/calendar"></label></div>${impHtml}
+  ${L.length?`<div class="row wkrow"><span>Cette semaine est une</span><div class="seg" role="group" aria-label="Semaine en cours">${['A','B'].map(t=>`<button class="b${weekType()===t?' on':''}" data-a="set${t}">semaine ${t}</button>`).join('')}</div><button class="b" data-a="swapAB">Permuter A et B</button></div>
+  <div class="week" style="--d:${days.length}">${days.map(d=>`<div class="day"><h3>${DAYS[d]}</h3>${L.filter(s=>s.d===d).map(s=>`<button class="slot${s.id===nowId?' now':''}" data-s="${s.id}"><span class="t">${s.s}<small>${s.e}</small></span><span class="c">${esc(cn(s.cls))}${s.sem!=='toutes'?`<span class="tag">${wl(s.sem,true)}</span>`:''}</span><span class="r">${esc(rn(s.room))}</span></button>`).join('')}</div>`).join('')}</div>
+  <button class="b" data-a="adds" style="margin-top:8px">+ Ajouter un créneau</button>`:imp?'':'<p class="mut">Importez le fichier iCal exporté de Pronote.</p>'}`;
 }
 function applyImport(replace){
   const keep=new Set([...document.querySelectorAll('[data-ic]')].filter(x=>x.checked).map(x=>x.dataset.ic));
@@ -493,7 +496,7 @@ function applyImport(replace){
   S.slots=replace?slots:S.slots.concat(slots);
   const P=S.prefs;if(replace){P.weeksA=imp.weeksA;P.weeksB=imp.weeksB}else{P.weeksA=[...new Set((P.weeksA||[]).concat(imp.weeksA))];P.weeksB=[...new Set((P.weeksB||[]).concat(imp.weeksB))]}
   imp=null;
-  saveAll();auto=true;setCtxFromNow();renderEdt();toast(slots.length+' créneaux importés. Ajoutez maintenant les listes d\'élèves.');
+  saveAll();auto=true;setCtxFromNow();renderEdt();toast(slots.length+' créneaux importés');
 }
 function slotDlg(id){
   const s=S.slots.find(x=>x.id===id)||{d:1,s:'08:00',e:'08:55',cls:'',room:'',lab:'',sem:'toutes'};
@@ -523,8 +526,7 @@ ev.addEventListener('click',e=>{const t=e.target.closest('[data-s],[data-a]');if
   if(t.dataset.s)return slotDlg(t.dataset.s);const a=t.dataset.a;
   if(a==='adds')slotDlg(null);if(a==='impok')applyImport(true);if(a==='impadd')applyImport(false);if(a==='impno'){imp=null;renderEdt()}
   if(a==='setA'||a==='setB'){const t=a.slice(3),k=isoKey(new Date()),P=S.prefs;P.weeksA=(P.weeksA||[]).filter(x=>x!==k);P.weeksB=(P.weeksB||[]).filter(x=>x!==k);(t==='A'?P.weeksA:P.weeksB).push(k);P.ref={w:isoWeek(new Date()),t};save('prefs');if(auto)setCtxFromNow();renderEdt()}
-  if(a==='swapAB'){S.slots.forEach(s=>{if(s.sem!=='toutes')s.sem=other(s.sem)});const P=S.prefs,x=P.weeksA;P.weeksA=P.weeksB;P.weeksB=x;saveAll();renderEdt();toast('Semaines inversées')}});
-ev.addEventListener('change',e=>{if(e.target.id==='wlab'){S.prefs.lab=e.target.value;save('prefs');renderEdt()}if(e.target.id==='edtf'){edtF=e.target.value;renderEdt()}});
+  if(a==='swapAB'){S.slots.forEach(s=>{if(s.sem!=='toutes')s.sem=other(s.sem)});const P=S.prefs,x=P.weeksA;P.weeksA=P.weeksB;P.weeksB=x;saveAll();renderEdt();toast('Semaines A et B permutées')}});
 ev.addEventListener('change',async e=>{if(e.target.id!=='icsf')return;const file=e.target.files[0];if(!file)return;try{imp=readICS(await file.text())}catch(_){imp={groups:[],weeksA:[],weeksB:[]}}renderEdt()});
 
 /* ---------- classes ---------- */
@@ -594,25 +596,20 @@ async function importCsvInto(c,file){
   mergeStudents(c,st,true);save('classes');toast(st.length+' élèves importés dans '+c.name);renderClasses();
 }
 function renderClasses(){
-  const v=$('#v-classes');if(!cById(selC))selC=(S.classes[0]||{}).id;const c=cById(selC);
-  const list=`<div class="list">${S.classes.map(x=>`<button class="li${x.id===selC?' on':''}" data-c="${x.id}"><span class="nm">${esc(x.name)}</span><span>${x.students.length}</span></button>`).join('')}<button class="b" data-a="newc">+ Nouvelle classe</button></div>`;
-  if(!c){v.innerHTML=`<h1 class="ttl" style="margin-bottom:16px">Import élèves</h1><div class="two">${list}<p class="mut">Importez l'emploi du temps : les classes y sont créées d'elles-mêmes. Sinon, créez une classe ici.</p></div>`;return}
-  const nm=s=>esc((s.prenom+' '+s.nom).trim());
-  const opts=c.students.map(s=>`<option value="${s.id}">${nm(s)}</option>`).join('');
-  v.innerHTML=`<h1 class="ttl" style="margin-bottom:16px">Import élèves</h1><div class="two">${list}<div class="detail">
-    <div class="row" style="align-items:flex-end"><label class="f" style="flex:1 1 220px">Nom de la classe<input id="cn" value="${esc(c.name)}"></label><label class="b pri file">Importer un CSV<input type="file" id="csvf" accept=".csv,.txt,text/csv"></label></div>
-    ${lastImp&&lastImp.c===c.id?`<p class="note" style="margin:0">Liste importée depuis ${esc(lastImp.file)}. <button class="b" data-a="undoimp">Annuler l'import</button></p>`:''}
-    <details class="card"><summary style="cursor:pointer;font-weight:700;min-height:28px">Ou coller une liste</summary><div style="margin-top:10px"><p class="mut" style="margin:0 0 8px;font-size:15px">Dans Pronote, affichez la liste des élèves de la classe, sélectionnez le tableau, copiez, puis collez ici. Un nom par ligne marche aussi (« NOM Prénom »).</p>
-      <textarea id="paste" rows="4" placeholder="DUPONT Léa&#10;MARTIN Hugo"></textarea>
-      <div class="row" style="margin-top:8px"><button class="b pri" data-a="prep">Remplacer la liste</button><button class="b" data-a="padd">Ajouter à la liste</button></div></div></details>
-    <div><h2>${c.students.length} élève${c.students.length>1?'s':''}</h2>${c.students.length?'':'<p class="mut" style="margin:0">Cliquez sur « Importer un CSV » et choisissez le fichier de cette classe.</p>'}
-      ${c.students.length?`<table class="stu"><thead><tr><th>Prénom</th><th>Nom</th><th>Devant</th><th></th></tr></thead><tbody>${c.students.map(s=>`<tr><td><input data-sid="${s.id}" data-f="prenom" value="${esc(s.prenom)}" aria-label="Prénom"></td><td><input data-sid="${s.id}" data-f="nom" value="${esc(s.nom)}" aria-label="Nom"></td><td><input type="checkbox" data-sid="${s.id}" data-f="dev"${s.dev?' checked':''} aria-label="Placer devant"></td><td><button class="b" data-del="${s.id}" aria-label="Supprimer">✕</button></td></tr>`).join('')}</tbody></table>`:''}
+  const v=$('#v-classes'),L=edtClasses();if(!L.some(x=>x.id===selC))selC=(L[0]||{}).id;const c=cById(selC);
+  const head=`<h1 class="ttl" style="margin-bottom:16px">Import élèves</h1>`;
+  if(!c){v.innerHTML=head+noEdt;return}
+  const nm=s=>esc((s.prenom+' '+s.nom).trim()),opts=c.students.map(s=>`<option value="${s.id}">${nm(s)}</option>`).join('');
+  v.innerHTML=`${head}<div class="tabs">${L.map(x=>`<button class="li${x.id===selC?' on':''}" data-c="${x.id}"><span>${esc(x.name)}</span><span>${x.students.length}</span></button>`).join('')}</div>
+  <div class="detail" style="max-width:760px">
+    <div class="head" style="margin:0"><h2 style="font-size:24px;margin:0">${esc(c.name)}</h2><label class="b pri file">Importer un CSV<input type="file" id="csvf" accept=".csv,.txt,text/csv"></label></div>
+    ${lastImp&&lastImp.c===c.id?`<p class="note" style="margin:0">Importé depuis ${esc(lastImp.file)}. <button class="b" data-a="undoimp">Annuler l'import</button></p>`:''}
+    <div>${c.students.length?`<table class="stu"><thead><tr><th>Prénom</th><th>Nom</th><th>Devant</th><th></th></tr></thead><tbody>${c.students.map(s=>`<tr><td><input data-sid="${s.id}" data-f="prenom" value="${esc(s.prenom)}" aria-label="Prénom"></td><td><input data-sid="${s.id}" data-f="nom" value="${esc(s.nom)}" aria-label="Nom"></td><td><input type="checkbox" data-sid="${s.id}" data-f="dev"${s.dev?' checked':''} aria-label="Placer devant"></td><td><button class="b" data-del="${s.id}" aria-label="Supprimer">✕</button></td></tr>`).join('')}</tbody></table>`:'<p class="mut" style="margin:0">Aucun élève.</p>'}
       <button class="b" data-a="addst" style="margin-top:8px">+ Ajouter un élève</button></div>
-    <div class="card"><h2>Élèves à séparer</h2><p class="mut" style="margin:0 0 8px;font-size:15px">Le placement au hasard évite de les mettre côte à côte, devant ou derrière.</p>
+    ${c.students.length>1?`<div class="card"><h2>Élèves à séparer</h2>
       <ul class="pairs">${c.sep.map(([a,b],i)=>{const A=c.students.find(s=>s.id===a),B=c.students.find(s=>s.id===b);return A&&B?`<li><span>${nm(A)} et ${nm(B)}</span><button class="b" data-dsep="${i}">Retirer</button></li>`:''}).join('')}</ul>
-      ${c.students.length>1?`<div class="sepf"><select id="sa" aria-label="Premier élève">${opts}</select><select id="sb" aria-label="Second élève">${opts}</select><button class="b" data-a="addsep">Ajouter</button></div>`:''}</div>
-    <div><button class="b dan" data-a="delc">Supprimer la classe</button></div>
-  </div></div>`;
+      <div class="sepf"><select id="sa" aria-label="Premier élève">${opts}</select><select id="sb" aria-label="Second élève">${opts}</select><button class="b" data-a="addsep">Ajouter</button></div></div>`:''}
+  </div>`;
 }
 const cv2=$('#v-classes');
 cv2.addEventListener('click',async e=>{
@@ -622,21 +619,12 @@ cv2.addEventListener('click',async e=>{
   if(t.dataset.del){c.students=c.students.filter(s=>s.id!==t.dataset.del);c.sep=c.sep.filter(p=>!p.includes(t.dataset.del));save('classes');return renderClasses()}
   if(t.dataset.dsep){c.sep.splice(+t.dataset.dsep,1);save('classes');return renderClasses()}
   const a=t.dataset.a;
-  if(a==='newc'){selC=newClass('Nouvelle classe').id;save('classes');renderClasses();const i=$('#cn');i.focus();i.select();return}
-  if(a==='prep'||a==='padd'){
-    const got=parseNames($('#paste').value);if(!got.length){toast('Aucun nom reconnu');return}
-    if(a==='prep'&&c.students.length&&!await ask(`Remplacer les ${c.students.length} élèves par les ${got.length} collés ? Les élèves présents dans les deux listes gardent leur place.`,'Remplacer'))return;
-    mergeStudents(c,got,a==='prep');
-    save('classes');toast(got.length+' élèves lus');return renderClasses();
-  }
   if(a==='addst'){c.students.push({id:rid(),prenom:'',nom:''});save('classes');renderClasses();const ins=cv2.querySelectorAll('[data-f="prenom"]');ins[ins.length-1].focus();return}
   if(a==='addsep'){const x=$('#sa').value,y=$('#sb').value;if(x===y){toast('Choisissez deux élèves différents');return}if(!c.sep.some(p=>p.includes(x)&&p.includes(y)))c.sep.push([x,y]);save('classes');return renderClasses()}
-  if(a==='delc'){if(!await ask(`Supprimer la classe ${c.name}, ses plans et ses créneaux dans l'emploi du temps ?`,'Supprimer',true))return;S.classes=S.classes.filter(x=>x.id!==c.id);S.slots=S.slots.filter(s=>s.cls!==c.id);selC=null;saveAll();renderClasses()}
 });
 cv2.addEventListener('change',async e=>{const t=e.target;
   if(t.id==='csvf'){const f=t.files[0],c=cById(selC);if(f&&c)importCsvInto(c,f)}});
 cv2.addEventListener('input',e=>{const t=e.target,c=cById(selC);if(!c)return;
-  if(t.id==='cn'){c.name=t.value;const l=cv2.querySelector(`[data-c="${c.id}"] .nm`);if(l)l.textContent=t.value;return save('classes')}
   if(t.dataset.f){const s=c.students.find(x=>x.id===t.dataset.sid);if(!s)return;if(t.dataset.f==='dev')s.dev=t.checked;else s[t.dataset.f]=t.value;save('classes')}});
 
 /* ---------- salles ---------- */
@@ -654,92 +642,66 @@ function linkRooms(r,ids){
   syncLayout(r);tidyLinks();
 }
 function renderRooms(){
-  const v=$('#v-salles');if(!rById(selR))selR=(S.rooms[0]||{}).id;const r=rById(selR);
-  const list=`<div class="list">${S.rooms.map(x=>`<button class="li${x.id===selR?' on':''}" data-r="${x.id}"><span class="nm">${esc(x.name)}</span><span>${x.link?'liée · ':''}${x.seats.length} pl.</span></button>`).join('')}<button class="b" data-a="newr">+ Nouvelle salle</button></div>`;
-  if(!r){v.innerHTML=`<h1 class="ttl" style="margin-bottom:16px">Paramétrage des salles</h1><div class="two">${list}<p class="mut">Ajoutez une salle, ou importez l'emploi du temps : les salles y sont créées d'elles-mêmes, en rangées par défaut.</p></div>`;return}
+  const v=$('#v-salles'),L=edtRooms();if(!L.some(x=>x.id===selR))selR=(L[0]||{}).id;const r=rById(selR);
+  const head=`<h1 class="ttl" style="margin-bottom:16px">Paramétrage des salles</h1>`;
+  if(!r){v.innerHTML=head+noEdt;return}
   const set=new Set(r.seats),grp=group(r).filter(x=>x!==r);let cells='';
   for(let y=r.rows-1;y>=0;y--)for(let x=r.cols-1;x>=0;x--){const k=y+'-'+x;cells+=`<button class="ec${set.has(k)?' on':''}" data-k="${k}" aria-label="Rang ${y+1}, colonne ${x+1}${set.has(k)?', table':''}"></button>`}
-  v.innerHTML=`<h1 class="ttl" style="margin-bottom:16px">Paramétrage des salles</h1><div class="two">${list}<div class="detail">
-    <label class="f">Nom de la salle<input id="rn" value="${esc(r.name)}"></label>
-    ${grp.length?`<div class="card" style="box-shadow:inset 4px 0 var(--board)"><h2>Disposition partagée</h2><p style="margin:0 0 10px">Même disposition et mêmes plans de classe que : <b>${esc(grp.map(x=>x.name).join(', '))}</b>. Une modification ici s'applique partout.</p><button class="b" data-a="unlink">Délier cette salle</button></div>`:''}
-    <div class="card"><h2>Disposition</h2><p class="mut" style="margin:0 0 10px;font-size:15px">Touchez une case pour ajouter ou enlever une place. Vue depuis le bureau, tableau en bas. ${r.seats.length} places.</p>
-      <div class="row" style="margin-bottom:12px"><label class="f" style="width:110px">Lignes<input type="number" id="rrows" min="1" max="20" value="${r.rows}"></label><label class="f" style="width:110px">Colonnes<input type="number" id="rcols" min="1" max="20" value="${r.cols}"></label></div>
-      <div style="overflow-x:auto"><div class="egrid" style="--c:${r.cols}">${cells}</div></div>
-      <div class="front down" style="margin-top:12px"><div class="board">Tableau</div><div class="desk">Bureau</div></div>
-      <div class="row" style="margin-top:12px"><button class="b" data-a="clr"${r.seats.length?'':' disabled'}>Effacer toutes les places</button></div></div>
-    <div class="row"><button class="b pri" data-a="assign"${S.rooms.length>1?'':' disabled'}>Assigner la disposition à une autre salle</button><button class="b" data-a="dupr">Dupliquer la salle</button><button class="b dan" data-a="delr">Supprimer la salle</button></div>
-  </div></div>`;
+  v.innerHTML=`${head}<div class="tabs">${L.map(x=>`<button class="li${x.id===selR?' on':''}" data-r="${x.id}"><span>${esc(x.name)}</span><span>${x.seats.length}</span></button>`).join('')}</div>
+  <div class="detail" style="max-width:900px">
+    <div class="head" style="margin:0"><h2 style="font-size:24px;margin:0">${esc(r.name)} <span class="mut" style="font-size:16px;font-weight:400">${r.seats.length} places</span></h2>
+      <div class="row"><label class="f" style="width:90px">Lignes<input type="number" id="rrows" min="1" max="20" value="${r.rows}"></label><label class="f" style="width:90px">Colonnes<input type="number" id="rcols" min="1" max="20" value="${r.cols}"></label></div></div>
+    ${grp.length?`<p class="note" style="margin:0">Liée à ${esc(grp.map(x=>x.name).join(', '))} (même disposition, mêmes plans). <button class="b" data-a="unlink">Délier</button></p>`:''}
+    <div style="overflow-x:auto"><div class="egrid" style="--c:${r.cols}">${cells}</div></div>
+    <div class="front down" style="margin-top:0"><div class="board">Tableau</div><div class="desk">Bureau</div></div>
+    <div class="row"><button class="b pri" data-a="assign"${L.length>1?'':' disabled'}>Assigner la disposition à une autre salle</button><button class="b" data-a="clr"${r.seats.length?'':' disabled'}>Effacer toutes les places</button></div>
+  </div>`;
 }
 const rv=$('#v-salles');
 rv.addEventListener('click',async e=>{
   const t=e.target.closest('[data-r],[data-a],[data-k]');if(!t)return;const r=rById(selR);
   if(t.dataset.r){selR=t.dataset.r;return renderRooms()}
-  if(t.dataset.k){const k=t.dataset.k,i=r.seats.indexOf(k);if(i<0)r.seats.push(k);else r.seats.splice(i,1);t.classList.toggle('on');syncLayout(r);save('rooms');group(r).forEach(x=>{const l=rv.querySelector(`[data-r="${x.id}"] span:last-child`);if(l)l.textContent=(x.link?'liée · ':'')+x.seats.length+' pl.'});return}
+  if(t.dataset.k){const k=t.dataset.k,i=r.seats.indexOf(k);if(i<0)r.seats.push(k);else r.seats.splice(i,1);syncLayout(r);save('rooms');return renderRooms()}
   const a=t.dataset.a;
-  if(a==='newr'){selR=newRoom('Nouvelle salle').id;save('rooms');renderRooms();const i=$('#rn');i.focus();i.select();return}
-  if(a==='dupr'){const n=Object.assign(clone(r),{id:rid(),name:r.name+' (copie)'});delete n.link;S.rooms.push(n);selR=n.id;save('rooms');return renderRooms()}
   if(a==='clr'){if(!await ask('Effacer toutes les places de cette salle'+(r.link?' (et des salles liées)':'')+' ?','Effacer',true))return;r.seats=[];syncLayout(r);save('rooms');return renderRooms()}
   if(a==='unlink'){unlinkRoom(r);tidyLinks();save('rooms');save('classes');toast(r.name+' a maintenant sa propre disposition');return renderRooms()}
-  if(a==='assign'){const others=S.rooms.filter(x=>x!==r).sort((x,y)=>x.name.localeCompare(y.name,'fr',{numeric:true}));
-    openDlg(`<h2>Assigner la disposition de ${esc(r.name)}</h2><p class="mut" style="margin:0">Les salles cochées prennent exactement cette disposition. Leurs plans de classe deviennent ceux de ${esc(r.name)} : un plan modifié dans l'une l'est dans toutes.</p>
+  if(a==='assign'){const others=edtRooms().filter(x=>x!==r);
+    openDlg(`<h2>Assigner la disposition de ${esc(r.name)}</h2><p class="mut" style="margin:0">Les salles cochées auront la même disposition et les mêmes plans.</p>
       <form id="linkf" style="display:flex;flex-direction:column;gap:6px">${others.map(x=>`<label style="display:flex;gap:10px;align-items:center;min-height:40px"><input type="checkbox" name="r" value="${x.id}"${r.link&&x.link===r.link?' checked':''}>${esc(x.name)}<span class="mut" style="font-size:14px">${x.seats.length} places</span></label>`).join('')}
       <div class="row" style="margin-top:8px"><button class="b pri">Assigner</button><button type="button" class="b" data-r="0">Annuler</button></div></form>`);return}
-  if(a==='delr'){const shared=group(r).length>1;if(!await ask(shared?`Supprimer la salle ${r.name} ? Les plans restent dans les salles liées.`:`Supprimer la salle ${r.name} et les plans faits pour elle ?`,'Supprimer',true))return;S.rooms=S.rooms.filter(x=>x.id!==r.id);if(!shared)S.classes.forEach(c=>delete c.plans[planKey(r)]);tidyLinks();S.slots.forEach(s=>{if(s.room===r.id)s.room=''});selR=null;saveAll();renderRooms()}
 });
 rv.addEventListener('input',e=>{const t=e.target,r=rById(selR);if(!r)return;
-  if(t.id==='rn'){r.name=t.value;const l=rv.querySelector(`[data-r="${r.id}"] .nm`);if(l)l.textContent=t.value;save('rooms')}
 });
 rv.addEventListener('change',e=>{const t=e.target,r=rById(selR);if(!r)return;
   if(t.id==='rrows'||t.id==='rcols'){const v=Math.max(1,Math.min(20,+t.value||1));if(t.id==='rrows')r.rows=v;else r.cols=v;r.seats=r.seats.filter(k=>{const [y,x]=k.split('-').map(Number);return y<r.rows&&x<r.cols});syncLayout(r);save('rooms');renderRooms()}});
 
 /* ---------- sauvegarde ---------- */
 function renderBackup(){
-  $('#v-sauvegarde').innerHTML=`<h1 class="ttl" style="margin-bottom:16px">Sauvegarde</h1><div class="detail" style="max-width:720px">
-  <div class="card"><h2>Où sont vos données</h2><p style="margin:0">${cloud?"Dans votre compte Claude, dans l'espace privé de cette page : vous seul y avez accès, et vous les retrouvez sur tous vos appareils. Si vous partagez la page avec un collègue, il aura son propre espace vide.":"Sur cet appareil uniquement : rien n'est envoyé sur internet. Le téléphone et l'ordinateur ne se synchronisent pas entre eux ; passez par une sauvegarde pour transférer vos données. "+(S.prefs.lastBackup?'Dernière sauvegarde : '+new Date(S.prefs.lastBackup).toLocaleDateString('fr-FR')+'.':'Aucune sauvegarde téléchargée pour l\'instant.')}</p>
-  <p class="mut" style="margin:8px 0 0;font-size:15px">${S.classes.length} classes · ${S.classes.reduce((n,c)=>n+c.students.length,0)} élèves · ${S.rooms.length} salles · ${S.slots.length} créneaux</p></div>
-  <div class="card"><h2>Copie de sécurité</h2><div class="row"><button class="b pri" data-a="dl">Télécharger (.json)</button><button class="b" data-a="cp">Copier les données</button><label class="b file">Restaurer un fichier<input type="file" id="rest" accept=".json,application/json"></label></div>
-  <p class="mut" style="margin:10px 0 0;font-size:15px">Pour reprendre vos données de la version Claude : dans Claude, onglet Sauvegarde, « Télécharger (.json) », puis ici « Restaurer un fichier ».</p></div>
-  <div class="card"><h2>Nouvelle année</h2><p class="mut" style="margin:0 0 10px;font-size:15px">Efface classes, plans et emploi du temps, mais garde vos salles.</p><button class="b dan" data-a="year">Repartir à zéro (salles gardées)</button> <button class="b dan" data-a="all">Tout effacer</button></div></div>`;
+  $('#v-sauvegarde').innerHTML=`<h1 class="ttl" style="margin-bottom:12px">Sauvegarde</h1>
+  <p class="mut" style="margin:0 0 14px">${cloud?'Données enregistrées dans votre compte Claude.':'Données enregistrées sur cet appareil uniquement.'}${S.prefs.lastBackup?' Dernière sauvegarde : '+new Date(S.prefs.lastBackup).toLocaleDateString('fr-FR')+'.':''}</p>
+  <div class="row"><button class="b pri" data-a="dl">Télécharger une sauvegarde</button><label class="b file">Restaurer<input type="file" id="rest" accept=".json,application/json"></label><button class="b dan" data-a="all">Tout effacer</button></div>`;
 }
 const bv=$('#v-sauvegarde');
 bv.addEventListener('click',async e=>{const t=e.target.closest('[data-a]');if(!t)return;const a=t.dataset.a,js=JSON.stringify(S);
-  if(a==='dl'){const r0=await saveFile('plans-de-classe-'+new Date().toLocaleDateString('fr-FR').replace(/\//g,'-')+'.json',js,'application/json');if(r0==='ok'){S.prefs.lastBackup=Date.now();save('prefs');renderBackup()}else if(r0==='fail')toast('Enregistrement impossible : utilisez « Copier les données »')}
-  if(a==='cp'){try{await navigator.clipboard.writeText(js);toast('Données copiées')}catch(_){toast('Copie refusée par le navigateur')}}
-  if(a==='year'&&await ask('Effacer les classes, les plans et l\'emploi du temps ? Les salles sont gardées.','Effacer',true)){S.classes=[];S.slots=[];S.prefs.demo=false;saveAll();renderBackup()}
+  if(a==='dl'){const r0=await saveFile('plans-de-classe-'+new Date().toLocaleDateString('fr-FR').replace(/\//g,'-')+'.json',js,'application/json');if(r0==='ok'){S.prefs.lastBackup=Date.now();save('prefs');toast('Sauvegarde enregistrée');renderBackup()}else if(r0==='fail')toast('Enregistrement impossible ici')}
   if(a==='all'&&await ask('Effacer toutes les données de la page ?','Tout effacer',true)){S={slots:[],rooms:[],classes:[],prefs:{flip:true,v2:true}};saveAll();renderBackup()}});
 bv.addEventListener('change',async e=>{if(e.target.id!=='rest')return;const f=e.target.files[0];if(!f)return;
   try{const j=JSON.parse(await f.text());if(!Array.isArray(j.classes)||!Array.isArray(j.rooms))throw 0;
     if(!await ask('Remplacer toutes vos données par celles du fichier ?','Restaurer',true))return;
-    S={slots:j.slots||[],rooms:j.rooms,classes:j.classes,prefs:j.prefs||{flip:false}};normalize();saveAll();setCtxFromNow();toast('Données restaurées');renderBackup();
+    S={slots:j.slots||[],rooms:j.rooms,classes:j.classes,prefs:j.prefs||{flip:true,v2:true}};normalize();saveAll();setCtxFromNow();toast('Données restaurées');renderBackup();
   }catch(_){toast("Ce fichier n'est pas une sauvegarde valide")}});
 
-/* ---------- exemple ---------- */
-function demo(){
-  const P=['Léa','Hugo','Inès','Lucas','Chloé','Nathan','Manon','Théo','Jade','Louis','Camille','Adam','Sarah','Raphaël','Lina','Gabriel','Zoé','Ethan','Emma','Noah','Lola','Tom','Rose','Malo','Anna','Yanis','Alice','Sacha','Nina','Jules'];
-  const N=['MARTIN','BERNARD','PETIT','ROBERT','RICHARD','DURAND','LEROY','MOREAU','SIMON','LAURENT','LEFEBVRE','MICHEL','GARCIA','DAVID','BERTRAND','ROUX','VINCENT','FOURNIER','MOREL','GIRARD','ANDRÉ','MERCIER','DUPONT','LAMBERT','BONNET','FRANÇOIS','MARTINEZ','LEGRAND','GARNIER','FAURE'];
-  S={slots:[],rooms:[],classes:[],prefs:{flip:true,v2:true,demo:true}};
-  const b12=newRoom('B12'),c04=Object.assign(newRoom('C04'),gen('ilots',2,3,4));
-  const mk=(name,n,k)=>{const c=newClass(name);for(let i=0;i<n;i++)c.students.push({id:rid(),prenom:P[(i*7+k*3)%30],nom:N[(i*11+k*5)%30]});return c};
-  const a=mk('2nde 3',28,1),b=mk('1re Spé maths',24,2),t=mk('Tle Spé maths',22,3);
-  a.students[2].dev=true;a.students[9].dev=true;a.sep.push([a.students[4].id,a.students[5].id]);
-  const sl=(d,s,e,c,r,sem)=>S.slots.push({id:rid(),d,s,e,cls:c.id,room:r.id,lab:'Mathématiques',sem:sem||'toutes'});
-  sl(1,'08:00','08:55',a,b12);sl(1,'09:00','09:55',t,c04);sl(1,'13:30','14:25',b,b12);sl(1,'14:30','15:25',a,b12);
-  sl(2,'10:05','11:00',a,b12);sl(2,'14:30','15:25',t,c04);sl(3,'08:00','09:55',b,b12);sl(3,'10:05','11:00',t,c04);
-  sl(4,'09:00','09:55',a,c04,'A');sl(4,'09:00','09:55',b,c04,'B');sl(4,'15:30','16:25',t,b12);
-  sl(5,'10:05','11:00',a,b12);sl(5,'11:05','12:00',b,b12);sl(5,'13:30','14:25',t,c04);
-  S.slots.forEach(s=>{const c=cById(s.cls),r=rById(s.room);if(!c.plans[planKey(r)])c.plans[planKey(r)]=autoPlace(c,r,'rand')});
-  saveAll();auto=true;setCtxFromNow();renderPlan();
-}
-
 /* ---------- navigation ---------- */
-const TABS=['plan','edt','classes','salles','sauvegarde'];
-const R={plan:renderPlan,edt:renderEdt,classes:renderClasses,salles:renderRooms,sauvegarde:renderBackup};
+const TABS=['plan','modifier','edt','classes','salles','sauvegarde'];
+const R={plan:renderShow,modifier:renderPlan,edt:renderEdt,classes:renderClasses,salles:renderRooms,sauvegarde:renderBackup};
 function route(){const h=location.hash.slice(1),t=TABS.includes(h)?h:'plan';
   document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+t));
   document.querySelectorAll('.top nav a').forEach(a=>a.getAttribute('href')==='#'+t?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
-  if(t==='plan'&&auto)setCtxFromNow();R[t]();}
+  if(t==='modifier'&&auto)setCtxFromNow();R[t]();}
 window.addEventListener('hashchange',()=>{sel=null;route()});
-setInterval(()=>{if(!auto||sel||!$('#v-plan').classList.contains('on')||$('#ov').classList.contains('on'))return;const b=ctx.slotId+ctx.status;setCtxFromNow();if(ctx.slotId+ctx.status!==b)renderPlan()},30000);
+setInterval(()=>{if($('#ov').classList.contains('on'))return;
+  if($('#v-plan').classList.contains('on'))return renderShow();
+  if(!auto||sel||!$('#v-modifier').classList.contains('on'))return;const b=ctx.slotId+ctx.status;setCtxFromNow();if(ctx.slotId+ctx.status!==b)renderPlan()},30000);
 
 loadLocal();normalize();setCtxFromNow();route();setSt('Enregistré sur cet appareil');
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});

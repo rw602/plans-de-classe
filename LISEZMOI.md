@@ -41,14 +41,14 @@ durablement sur le téléphone.
 
 3. REPRENDRE VOS DONNÉES DE LA VERSION CLAUDE
 ---------------------------------------------
-  - Dans la version Claude : onglet Sauvegarde > « Télécharger (.json) ».
+  - Dans la version Claude : onglet Sauvegarde > « Télécharger (.json) » (ou « Télécharger une sauvegarde »).
   - Envoyez ce fichier sur le téléphone (mail à vous-même, Drive, AirDrop…).
-  - Dans l'app du téléphone : onglet Sauvegarde > « Restaurer un fichier ».
+  - Dans l'app du téléphone : onglet Sauvegarde > « Restaurer ».
 
 Vous pouvez aussi repartir de zéro directement sur le téléphone :
   - Emploi du temps : ouvrez votre lien iCal Pronote dans le navigateur du
     téléphone et enregistrez le fichier .ics (sur iPhone : appui long sur le
-    lien > « Télécharger le fichier lié »), puis Import EDT.
+    lien > « Télécharger le fichier lié »), puis Import EDT > « Importer le fichier .ics ».
   - Élèves : Import élèves > une classe > « Importer un CSV ».
 
 
