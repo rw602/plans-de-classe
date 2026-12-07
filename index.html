@@ -552,12 +552,15 @@ function parseNames(txt){
     if(cells[1]&&isCaps(n)&&/^[A-Za-zÀ-ÿ' -]+$/.test(cells[1])&&!isCaps(cells[1]))n+=' '+cells[1];
     const tk=n.split(/\s+/).filter(Boolean);if(!tk.length||/\d{2}/.test(n))continue;
     const nom=[];while(tk.length&&isCaps(tk[0]))nom.push(tk.shift());
-    if(nom.length&&tk.length)out.push({nom:nom.join(' '),prenom:tk.join(' ')});
+    /* « NOM Prénom » : la forme des listes Pronote, seule gardée si le texte en contient */
+    const strict=nom.length>0&&tk.length>0&&!/\d/.test(n)&&/[a-zà-ÿ]/.test(tk.join(''))&&!/[,:;!?()]/.test(n);
+    if(nom.length&&tk.length)out.push({nom:nom.join(' '),prenom:tk.join(' '),strict});
     else if(nom.length)out.push({nom:nom.slice(0,-1).join(' ')||nom[0],prenom:nom.length>1?nom[nom.length-1]:''});
     else if(tk.length>1)out.push({prenom:tk[0],nom:tk.slice(1).join(' ')});
     else out.push({prenom:tk[0],nom:''});
   }
-  return out;
+  const strict=out.filter(x=>x.strict&&!(norm(x.nom)==='stage'&&norm(x.prenom)==='passerelle'));
+  return(strict.length?strict:out).map(({nom,prenom})=>({nom,prenom}));
 }
 function mergeStudents(c,got,replace){
   const key=s=>norm(s.nom+' '+s.prenom),old=new Map(c.students.map(s=>[key(s),s]));
