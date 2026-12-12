@@ -377,7 +377,7 @@ function renderPlan(){
     ${c.students.length>r.seats.length?`<p class="warnt">${c.students.length} élèves pour ${r.seats.length} places.</p>`:''}${bad.size?`<p class="warnt">Élèves à séparer côte à côte (en rouge).</p>`:''}
     <div class="acts"><button class="b pri" data-a="rand">Au hasard</button><button class="b" data-a="alpha">Alphabétique</button>
       <button class="b" data-a="fill"${un.length?'':' disabled'}>Compléter</button><button class="b" data-a="remove"${selOcc?'':' disabled'}>Retirer</button>
-      <button class="b" data-a="clear"${placed.size?'':' disabled'}>Vider</button><button class="b" data-a="png">Image</button></div></div>
+      <button class="b" data-a="clear"${placed.size?'':' disabled'}>Vider</button><button class="b" data-a="pdf">Exporter le plan</button></div></div>
   </div></div>`;
 }
 const pv=$('#v-modifier');
@@ -392,6 +392,7 @@ pv.addEventListener('click',async e=>{
   if(a==='now'){auto=true;setCtxFromNow();return renderPlan()}
   if(a==='flip'){S.prefs.flip=!S.prefs.flip;save('prefs');return renderPlan()}
   if(a==='png')return exportPng();
+  if(a==='pdf')return exportPdf();
   const {c,r}=cur(),p=planOf(c,r),n=Object.keys(p).length;
   if(a==='remove'&&sel&&sel.k==='seat'){delete p[sel.v];sel=null}
   else if(a==='fill')fillFree(c,r,p);
@@ -421,22 +422,56 @@ async function saveFile(name,data,type){
   try{const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);return'ok'}catch(_){return'fail'}
 }
 /* ---------- image PNG ---------- */
-function svgPlan(c,r){
+function svgPlan(c,r,mirror,label){
   const p=cleanPlan(c,r),sm={};c.students.forEach(s=>sm[s.id]=s);
   const flip=!!S.prefs.flip,cw=118,ch=62,g=8,m=28,top=78,bh=34;
   const W=Math.max(m*2+r.cols*cw+(r.cols-1)*g,520),gridW=r.cols*cw+(r.cols-1)*g,ox=(W-gridW)/2,gridH=r.rows*ch+(r.rows-1)*g;
   const H=top+bh+24+gridH+m;const gy=flip?top:top+bh+24,by=flip?top+gridH+24:top;
   const day=new Date().toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});
   let s=`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family="Arial, Helvetica, sans-serif"><rect width="${W}" height="${H}" fill="#fff"/>`;
-  s+=`<text x="${m}" y="40" font-size="26" font-weight="700" fill="#141b26">${esc(c.name)} · ${esc(r.name)}</text><text x="${m}" y="62" font-size="14" fill="#56625b">Plan de classe · ${esc(day)}</text>`;
-  s+=`<rect x="${W/2-W*0.3}" y="${by}" width="${W*0.6}" height="${bh}" rx="6" fill="#1d4f91"/><text x="${W/2}" y="${by+22}" font-size="14" fill="#eaf1fb" text-anchor="middle">Tableau</text>`;
+  s+=`<text x="${m}" y="40" font-size="26" font-weight="700" fill="#141b26">${esc(c.name)} · ${esc(r.name)}</text><text x="${m}" y="62" font-size="14" fill="#56625b">${esc(label||'Plan de classe')} · ${esc(day)}</text>`;
+  const bw=W*0.5,bx=W/2-bw/2-(mirror?-40:40),dx=mirror?bx-108:bx+bw+28;
+  s+=`<rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="6" fill="#1d4f91"/><text x="${bx+bw/2}" y="${by+22}" font-size="14" fill="#eaf1fb" text-anchor="middle">Tableau</text>`;
+  s+=`<rect x="${dx}" y="${by+2}" width="80" height="${bh-4}" rx="6" fill="#fff" stroke="#c8a45e" stroke-width="2"/><text x="${dx+40}" y="${by+22}" font-size="13" fill="#536072" text-anchor="middle">Bureau</text>`;
   const seatSet=new Set(r.seats);
   for(let y=0;y<r.rows;y++)for(let x=0;x<r.cols;x++){const k=y+'-'+x;if(!seatSet.has(k))continue;
-    const yy=flip?r.rows-1-y:y,xx=flip?r.cols-1-x:x,X=ox+xx*(cw+g),Y=gy+yy*(ch+g),st=sm[p[k]];
+    const yy=flip?r.rows-1-y:y,x0=flip?r.cols-1-x:x,xx=mirror?r.cols-1-x0:x0,X=ox+xx*(cw+g),Y=gy+yy*(ch+g),st=sm[p[k]];
     s+=`<rect x="${X}" y="${Y}" width="${cw}" height="${ch}" rx="8" fill="${st?'#efd7a6':'#ffffff'}" stroke="#c8a45e" ${st?'':'stroke-dasharray="5 4"'}/>`;
     if(st){const cut=t=>t.length>15?t.slice(0,14)+'…':t;s+=`<text x="${X+cw/2}" y="${Y+28}" font-size="15" font-weight="700" fill="#141b26" text-anchor="middle">${esc(cut(st.prenom||st.nom))}</text><text x="${X+cw/2}" y="${Y+47}" font-size="12" fill="#3b443f" text-anchor="middle">${esc(cut(st.prenom?st.nom:''))}</text>`}
   }
   return{svg:s+'</svg>',W,H};
+}
+async function planJpeg(c,r,mirror,label){
+  const {svg,W,H}=svgPlan(c,r,mirror,label),url=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'})),img=new Image();
+  try{img.src=url;await img.decode();const k=2.5,cv=document.createElement('canvas');cv.width=Math.round(W*k);cv.height=Math.round(H*k);
+    const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,cv.width,cv.height);g.scale(k,k);g.drawImage(img,0,0);
+    const b=await new Promise(res=>cv.toBlob(res,'image/jpeg',0.92));return{bytes:new Uint8Array(await b.arrayBuffer()),w:cv.width,h:cv.height}}
+  finally{URL.revokeObjectURL(url)}
+}
+function makePdf(pages){ // une image JPEG par page, A4 paysage
+  const te=new TextEncoder(),parts=[],offs=[];let off=0;
+  const put=x=>{const b=typeof x==='string'?te.encode(x):x;parts.push(b);off+=b.length};
+  const obj=(id,...body)=>{offs[id]=off;put(id+' 0 obj\n');body.forEach(put);put('\nendobj\n')};
+  const PW=842,PH=595,M=24,N=2+pages.length*3;
+  put(new Uint8Array([37,80,68,70,45,49,46,52,10,37,226,227,207,211,10]));
+  obj(1,'<</Type/Catalog/Pages 2 0 R>>');
+  obj(2,`<</Type/Pages/Kids[${pages.map((_,i)=>(3+i*3)+' 0 R').join(' ')}]/Count ${pages.length}>>`);
+  pages.forEach((pg,i)=>{const id=3+i*3,sc=Math.min((PW-2*M)/pg.w,(PH-2*M)/pg.h),w=pg.w*sc,h=pg.h*sc,x=(PW-w)/2,y=(PH-h)/2;
+    obj(id,`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${PW} ${PH}]/Resources<</XObject<</Im0 ${id+2} 0 R>>>>/Contents ${id+1} 0 R>>`);
+    const cs=`q ${w.toFixed(2)} 0 0 ${h.toFixed(2)} ${x.toFixed(2)} ${y.toFixed(2)} cm /Im0 Do Q`;
+    obj(id+1,`<</Length ${cs.length}>>stream\n${cs}\nendstream`);
+    obj(id+2,`<</Type/XObject/Subtype/Image/Width ${pg.w}/Height ${pg.h}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${pg.bytes.length}>>stream\n`,pg.bytes,'\nendstream')});
+  const x0=off;put(`xref\n0 ${N+1}\n0000000000 65535 f \n`);for(let i=1;i<=N;i++)put(String(offs[i]).padStart(10,'0')+' 00000 n \n');
+  put(`trailer\n<</Size ${N+1}/Root 1 0 R>>\nstartxref\n${x0}\n%%EOF\n`);
+  return new Blob(parts,{type:'application/pdf'});
+}
+async function exportPdf(){
+  const {c,r}=cur();let pdf;
+  try{pdf=makePdf([await planJpeg(c,r,false,'Vue du bureau'),await planJpeg(c,r,true,'À projeter au tableau (gauche et droite inversées)')])}
+  catch(e){toast("Impossible de créer le PDF");return}
+  const name=('Plan '+c.name+' '+r.name).replace(/[^\p{L}\p{N} ._-]/gu,'').trim()+'.pdf';
+  const r0=await saveFile(name,pdf,'application/pdf');
+  if(r0==='ok')toast('PDF enregistré');else if(r0==='fail')toast("Enregistrement impossible ici");
 }
 async function exportPng(){
   const {c,r}=cur(),{svg,W,H}=svgPlan(c,r);let blob,durl;
