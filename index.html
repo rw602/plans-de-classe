@@ -338,7 +338,7 @@ function roomGrid(c,r,p,o){
   for(const y of R)for(const x of C){const k=y+'-'+x;if(!seatSet.has(k)){cells+='<div class="cell"></div>';continue}
     const s=sm[p[k]],lab=s?`<span class="p">${esc(s.prenom||s.nom)}</span><span class="n">${esc(s.prenom?s.nom:'')}</span>`:(o.edit?'<span class="n">libre</span>':'');
     cells+=o.edit?`<button class="seat${s?'':' empty'}${isSel('seat',k)?' sel':''}${bad.has(k)?' warn':''}" data-seat="${k}" draggable="${s?'true':'false'}" aria-label="${s?esc(s.prenom+' '+s.nom):'Place libre'}">${lab}</button>`:`<div class="seat${s?'':' empty'}">${lab}</div>`}
-  const front=`<div class="front${flip?' down':''}"><div class="board">Tableau</div><div class="desk">Bureau</div></div>`;
+  const front=`<div class="front${flip?' down':''}"><div class="board">Tableau</div></div>`;
   return`<div class="room${o.edit?'':' show'}">${flip?'':front}<div class="grid" style="grid-template-columns:${C.map(x=>R.some(y=>seatSet.has(y+'-'+x))?'var(--sc)':'var(--ac)').join(' ')}">${cells}</div>${flip?front:''}</div>`;
 }
 const noEdt=`<p class="mut">Aucun emploi du temps.</p><a class="b pri" href="#edt">Import EDT</a>`;
@@ -424,15 +424,12 @@ async function saveFile(name,data,type){
 /* ---------- image PNG ---------- */
 function svgPlan(c,r,mirror,label){
   const p=cleanPlan(c,r),sm={};c.students.forEach(s=>sm[s.id]=s);
-  const flip=!!S.prefs.flip,cw=118,ch=62,g=8,m=28,top=78,bh=34;
+  const flip=!!S.prefs.flip,cw=118,ch=62,g=8,m=28,top=m,bh=34;
   const W=Math.max(m*2+r.cols*cw+(r.cols-1)*g,520),gridW=r.cols*cw+(r.cols-1)*g,ox=(W-gridW)/2,gridH=r.rows*ch+(r.rows-1)*g;
   const H=top+bh+24+gridH+m;const gy=flip?top:top+bh+24,by=flip?top+gridH+24:top;
-  const day=new Date().toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});
   let s=`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family="Arial, Helvetica, sans-serif"><rect width="${W}" height="${H}" fill="#fff"/>`;
-  s+=`<text x="${m}" y="40" font-size="26" font-weight="700" fill="#141b26">${esc(c.name)} · ${esc(r.name)}</text><text x="${m}" y="62" font-size="14" fill="#56625b">${esc(label||'Plan de classe')} · ${esc(day)}</text>`;
-  const bw=W*0.5,bx=W/2-bw/2-(mirror?-40:40),dx=mirror?bx-108:bx+bw+28;
+  const bw=W*0.6,bx=W/2-bw/2;
   s+=`<rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="6" fill="#1d4f91"/><text x="${bx+bw/2}" y="${by+22}" font-size="14" fill="#eaf1fb" text-anchor="middle">Tableau</text>`;
-  s+=`<rect x="${dx}" y="${by+2}" width="80" height="${bh-4}" rx="6" fill="#fff" stroke="#c8a45e" stroke-width="2"/><text x="${dx+40}" y="${by+22}" font-size="13" fill="#536072" text-anchor="middle">Bureau</text>`;
   const seatSet=new Set(r.seats);
   for(let y=0;y<r.rows;y++)for(let x=0;x<r.cols;x++){const k=y+'-'+x;if(!seatSet.has(k))continue;
     const yy=flip?r.rows-1-y:y,x0=flip?r.cols-1-x:x,xx=mirror?r.cols-1-x0:x0,X=ox+xx*(cw+g),Y=gy+yy*(ch+g),st=sm[p[k]];
@@ -712,7 +709,7 @@ function renderRooms(){
       <div class="row"><label class="f" style="width:90px">Lignes<input type="number" id="rrows" min="1" max="20" value="${r.rows}"></label><label class="f" style="width:90px">Colonnes<input type="number" id="rcols" min="1" max="20" value="${r.cols}"></label></div></div>
     ${grp.length?`<p class="note" style="margin:0">Liée à ${esc(grp.map(x=>x.name).join(', '))} (même disposition, mêmes plans). <button class="b" data-a="unlink">Délier</button></p>`:''}
     <div style="overflow-x:auto"><div class="egrid" style="--c:${r.cols}">${cells}</div></div>
-    <div class="front down" style="margin-top:0"><div class="board">Tableau</div><div class="desk">Bureau</div></div>
+    <div class="front down" style="margin-top:0"><div class="board">Tableau</div></div>
     <div class="row"><button class="b pri" data-a="assign"${L.length>1?'':' disabled'}>Assigner la disposition à une autre salle</button><button class="b" data-a="clr"${r.seats.length?'':' disabled'}>Effacer toutes les places</button></div>
   </div>`;
 }
