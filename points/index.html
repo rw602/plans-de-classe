@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1d4f91">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Points">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>Points</title>
+<style>
+/* VOICE: un outil de correction, rien d'autre
+   IDEA: une calculette de poche pour noter une copie
+   PICTURE: le total, énorme, au-dessus d'un pavé de neuf touches
+   COLOUR and TYPE: bleu de l'app Plans de classe, blanc ; police système
+   LAYOUT: plein écran, total en haut, pavé 3×3, remise à zéro en bas */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#10141b);--ink:light-dark(#141b26,#e6ebf2);--mut:light-dark(#536072,#9aa6b8);--key:light-dark(#eef2f8,#1c2431);--blue:light-dark(#1d4f91,#3a72c4)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+main{min-height:100%;max-width:520px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px}
+.total{flex:1 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:150px}
+#sum{font-size:clamp(72px,24vw,120px);font-weight:700;line-height:1;font-variant-numeric:tabular-nums;color:var(--blue)}
+#sum.pop{animation:pop .18s ease-out}
+@keyframes pop{from{transform:scale(1.08)}to{transform:scale(1)}}
+#last{height:24px;margin-top:8px;color:var(--mut);font-size:18px;font-variant-numeric:tabular-nums}
+.pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+button{font:inherit;border:0;border-radius:16px;cursor:pointer;touch-action:manipulation;color:inherit}
+.k{min-height:72px;background:var(--key);font-size:30px;font-weight:600;font-variant-numeric:tabular-nums}
+.k:active{background:var(--blue);color:#fff}
+#reset{min-height:60px;background:transparent;border:2px solid var(--blue);color:var(--blue);font-size:19px;font-weight:700}
+#reset:active{background:var(--blue);color:#fff}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <div class="total"><div id="sum" aria-live="polite">0</div><div id="last"></div></div>
+  <div class="pad" id="pad"></div>
+  <button id="reset">Remise à zéro</button>
+</main>
+<script>
+{
+  const fr=h=>(h/2).toLocaleString('fr-FR');
+  const sum=document.getElementById('sum'),last=document.getElementById('last'),pad=document.getElementById('pad');
+  let halves=0;
+  try{halves=parseInt(localStorage.getItem('points-total')||'0',10)||0}catch(e){}
+  const show=()=>{sum.textContent=fr(halves);try{localStorage.setItem('points-total',String(halves))}catch(e){}};
+  pad.innerHTML=[0,1,2,3,4,5,6,7,8].map(h=>`<button class="k" data-h="${h}" aria-label="Ajouter ${fr(h)}">${fr(h)}</button>`).join('');
+  pad.addEventListener('click',e=>{const b=e.target.closest('[data-h]');if(!b)return;const h=+b.dataset.h;halves+=h;last.textContent='+ '+fr(h);show();sum.classList.remove('pop');void sum.offsetWidth;sum.classList.add('pop')});
+  document.getElementById('reset').addEventListener('click',()=>{halves=0;last.textContent='';show()});
+  show();
+  if('serviceWorker' in navigator&&window.isSecureContext)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
