@@ -28,9 +28,9 @@ main{min-height:100%;max-width:520px;margin:0 auto;padding:max(16px,env(safe-are
 #sum.pop{animation:pop .18s ease-out}
 @keyframes pop{from{transform:scale(1.08)}to{transform:scale(1)}}
 #hist{min-height:26px;max-width:100%;margin-top:10px;color:var(--mut);font-size:19px;line-height:1.35;text-align:center;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-.pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.pad{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 button{font:inherit;border:0;border-radius:16px;cursor:pointer;touch-action:manipulation;color:inherit}
-.k{min-height:72px;background:var(--key);font-size:30px;font-weight:600;font-variant-numeric:tabular-nums}
+.k{min-height:64px;background:var(--key);font-size:30px;font-weight:600;font-variant-numeric:tabular-nums}
 .k:active{background:var(--blue);color:#fff}
 #reset{min-height:60px;background:transparent;border:2px solid var(--blue);color:var(--blue);font-size:19px;font-weight:700}
 #reset:active{background:var(--blue);color:#fff}
@@ -51,7 +51,7 @@ button{font:inherit;border:0;border-radius:16px;cursor:pointer;touch-action:mani
   let list=[];
   try{list=JSON.parse(localStorage.getItem('points-hist')||'[]').filter(Number.isInteger)}catch(e){}
   const show=()=>{const t=list.reduce((a,b)=>a+b,0);sum.textContent=fr(t);hist.textContent=list.map(fr).join(' + ');try{localStorage.setItem('points-hist',JSON.stringify(list))}catch(e){}};
-  pad.innerHTML=[0,1,2,3,4,5,6,7,8].map(h=>`<button class="k" data-h="${h}" aria-label="Ajouter ${fr(h)}">${fr(h)}</button>`).join('');
+  pad.innerHTML=[0,1,2,3,4,5,6,7,8,9].map(h=>h===9?'<span></span>':`<button class="k" data-h="${h}" aria-label="Ajouter ${fr(h)}">${fr(h)}</button>`).join('');
   pad.addEventListener('click',e=>{const b=e.target.closest('[data-h]');if(!b)return;list.push(+b.dataset.h);show();sum.classList.remove('pop');void sum.offsetWidth;sum.classList.add('pop')});
   document.getElementById('reset').addEventListener('click',()=>{list=[];show()});
   show();
