@@ -27,7 +27,7 @@ main{min-height:100%;max-width:520px;margin:0 auto;padding:max(16px,env(safe-are
 #sum{font-size:clamp(72px,24vw,120px);font-weight:700;line-height:1;font-variant-numeric:tabular-nums;color:var(--blue)}
 #sum.pop{animation:pop .18s ease-out}
 @keyframes pop{from{transform:scale(1.08)}to{transform:scale(1)}}
-#last{height:24px;margin-top:8px;color:var(--mut);font-size:18px;font-variant-numeric:tabular-nums}
+#hist{min-height:26px;max-width:100%;margin-top:10px;color:var(--mut);font-size:19px;line-height:1.35;text-align:center;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 button{font:inherit;border:0;border-radius:16px;cursor:pointer;touch-action:manipulation;color:inherit}
 .k{min-height:72px;background:var(--key);font-size:30px;font-weight:600;font-variant-numeric:tabular-nums}
@@ -40,20 +40,20 @@ button{font:inherit;border:0;border-radius:16px;cursor:pointer;touch-action:mani
 </head>
 <body>
 <main>
-  <div class="total"><div id="sum" aria-live="polite">0</div><div id="last"></div></div>
+  <div class="total"><div id="sum" aria-live="polite">0</div><div id="hist"></div></div>
   <div class="pad" id="pad"></div>
   <button id="reset">Remise à zéro</button>
 </main>
 <script>
 {
   const fr=h=>(h/2).toLocaleString('fr-FR');
-  const sum=document.getElementById('sum'),last=document.getElementById('last'),pad=document.getElementById('pad');
-  let halves=0;
-  try{halves=parseInt(localStorage.getItem('points-total')||'0',10)||0}catch(e){}
-  const show=()=>{sum.textContent=fr(halves);try{localStorage.setItem('points-total',String(halves))}catch(e){}};
+  const sum=document.getElementById('sum'),hist=document.getElementById('hist'),pad=document.getElementById('pad');
+  let list=[];
+  try{list=JSON.parse(localStorage.getItem('points-hist')||'[]').filter(Number.isInteger)}catch(e){}
+  const show=()=>{const t=list.reduce((a,b)=>a+b,0);sum.textContent=fr(t);hist.textContent=list.map(fr).join(' + ');try{localStorage.setItem('points-hist',JSON.stringify(list))}catch(e){}};
   pad.innerHTML=[0,1,2,3,4,5,6,7,8].map(h=>`<button class="k" data-h="${h}" aria-label="Ajouter ${fr(h)}">${fr(h)}</button>`).join('');
-  pad.addEventListener('click',e=>{const b=e.target.closest('[data-h]');if(!b)return;const h=+b.dataset.h;halves+=h;last.textContent='+ '+fr(h);show();sum.classList.remove('pop');void sum.offsetWidth;sum.classList.add('pop')});
-  document.getElementById('reset').addEventListener('click',()=>{halves=0;last.textContent='';show()});
+  pad.addEventListener('click',e=>{const b=e.target.closest('[data-h]');if(!b)return;list.push(+b.dataset.h);show();sum.classList.remove('pop');void sum.offsetWidth;sum.classList.add('pop')});
+  document.getElementById('reset').addEventListener('click',()=>{list=[];show()});
   show();
   if('serviceWorker' in navigator&&window.isSecureContext)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
