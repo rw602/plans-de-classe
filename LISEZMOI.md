@@ -1,5 +1,5 @@
-PLANS DE CLASSE : VERSION TÉLÉPHONE
-====================================
+TROUSSE À OUTILS (PLANS DE CLASSE + POINTS) : VERSION TÉLÉPHONE
+==============================================================
 
 Cette version fonctionne sans Claude et sans ordinateur. Une fois installée,
 elle s'ouvre depuis l'écran d'accueil du téléphone et marche même sans réseau.

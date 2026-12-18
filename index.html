@@ -6,11 +6,11 @@
 <meta name="theme-color" content="#1d4f91">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Plans">
+<meta name="apple-mobile-web-app-title" content="Trousse">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
-<title>Plans de classe</title>
+<title>Trousse à outils</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
@@ -40,17 +40,18 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mu
 
 <style>
 .top{display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px;padding:8px max(4vw,14px);background:var(--board);color:#fff}
-.brand{font-weight:700;font-size:20px;display:flex;align-items:center;gap:10px}
+.brand{font-weight:700;font-size:20px;display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;min-height:40px}
+body[data-mode=menu] .top,body[data-mode=points] .top{display:none}
 .brand i{width:26px;height:18px;border-radius:3px;background:#143a6b;box-shadow:inset 0 -3px var(--chalk)}
 .top nav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
 .top nav a{flex:none;color:#fff;opacity:.82;text-decoration:none;padding:0 12px;min-height:44px;display:inline-flex;align-items:center;border-radius:8px;white-space:nowrap}
 .top nav a[aria-current]{opacity:1;background:rgba(255,255,255,.13);box-shadow:inset 0 -3px var(--chalk)}
 #st{margin-left:auto;font-size:13px;opacity:.85}
 .view{display:none;padding:22px max(4vw,14px) 56px;max-width:1320px;margin:0 auto}.view.on{display:block}
-@media(max-width:720px){.top{padding:6px 8px}.brand,#st{display:none}.top nav{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}.top nav a{white-space:normal;justify-content:center;text-align:center;font-size:13.5px;line-height:1.15;padding:4px;min-height:42px}.view{padding:14px 10px 40px}}
+@media(max-width:720px){.top{padding:6px 8px}#st{display:none}.brand{font-size:15px;min-height:32px}.brand i{display:none}.top nav{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}.top nav a{white-space:normal;justify-content:center;text-align:center;font-size:13.5px;line-height:1.15;padding:4px;min-height:42px}.view{padding:14px 10px 40px}}
 </style>
 <header class="top">
-  <div class="brand"><i></i>Plans de classe</div>
+  <a class="brand" href="#accueil"><i></i>‹ Trousse à outils</a>
   <div id="st">Chargement…</div>
   <nav aria-label="Sections">
     <a href="#plan">Afficher le plan</a><a href="#modifier">Modifier les plans</a><a href="#edt">Import EDT</a><a href="#classes">Import élèves</a><a href="#salles">Paramétrage des salles</a><a href="#sauvegarde">Sauvegarde</a>
@@ -101,6 +102,31 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mu
 .tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}.tabs .li{flex:none}
 .wkrow{margin:0 0 16px}
 </style>
+<style>
+.menu{max-width:520px;margin:0 auto;display:grid;gap:16px;padding-top:6vh}
+.menu h1{margin-bottom:10px}
+.tile{display:flex;align-items:center;gap:20px;padding:20px 22px;border-radius:18px;background:var(--pan);color:var(--ink);text-decoration:none;font-size:28px;font-weight:700;min-height:112px}
+.tile:active{background:var(--board);color:#fff}
+.tile svg{width:64px;height:64px;flex:none}
+.pts{max-width:520px;margin:0 auto;min-height:calc(100vh - 54px);display:flex;flex-direction:column;gap:12px}
+.back{align-self:flex-start;color:var(--board);font-weight:700;text-decoration:none;min-height:40px;display:inline-flex;align-items:center}
+.pts-total{flex:1 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:150px}
+#psum{font-size:clamp(72px,24vw,120px);font-weight:700;line-height:1;font-variant-numeric:tabular-nums;color:var(--board)}
+#psum.pop{animation:pop .18s ease-out}@keyframes pop{from{transform:scale(1.08)}to{transform:scale(1)}}
+#phist{min-height:26px;max-width:100%;margin-top:10px;color:var(--mut);font-size:19px;line-height:1.35;text-align:center;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.ppad{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.pk{min-height:64px;border:0;border-radius:16px;background:var(--pan);color:var(--ink);font:inherit;font-size:30px;font-weight:600;font-variant-numeric:tabular-nums;cursor:pointer;touch-action:manipulation}
+.pk:active{background:var(--board);color:#fff}
+#preset{min-height:60px;border-radius:16px;background:transparent;border:2px solid var(--board);color:var(--board);font:inherit;font-size:19px;font-weight:700;cursor:pointer}
+#preset:active{background:var(--board);color:#fff}
+</style>
+<section class="view" id="v-accueil"><div class="menu"><h1 class="ttl">Trousse à outils</h1>
+  <a class="tile" href="#plan"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="4" y="6" width="24" height="14" rx="3" fill="#efd7a6" stroke="#c8a45e"/><rect x="36" y="6" width="24" height="14" rx="3" fill="#efd7a6" stroke="#c8a45e"/><rect x="4" y="26" width="24" height="14" rx="3" fill="#efd7a6" stroke="#c8a45e"/><rect x="36" y="26" width="24" height="14" rx="3" fill="#efd7a6" stroke="#c8a45e"/><rect x="8" y="50" width="48" height="9" rx="2" fill="#1d4f91"/></svg>Plans</a>
+  <a class="tile" href="#points"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="4" y="4" width="26" height="16" rx="4" fill="#1d4f91"/><rect x="34" y="4" width="26" height="16" rx="4" fill="#1d4f91" opacity=".55"/><rect x="4" y="24" width="26" height="16" rx="4" fill="#1d4f91"/><rect x="34" y="24" width="26" height="16" rx="4" fill="#1d4f91" opacity=".55"/><rect x="4" y="44" width="26" height="16" rx="4" fill="#1d4f91"/></svg>Points</a>
+</div></section>
+<section class="view" id="v-points"><div class="pts"><a class="back" href="#accueil">‹ Trousse à outils</a>
+  <div class="pts-total"><div id="psum" aria-live="polite">0</div><div id="phist"></div></div>
+  <div class="ppad" id="ppad"></div><button id="preset">Remise à zéro</button></div></section>
 <section class="view" id="v-plan" aria-live="polite"></section>
 <section class="view" id="v-modifier"></section>
 
@@ -747,10 +773,19 @@ bv.addEventListener('change',async e=>{if(e.target.id!=='rest')return;const f=e.
     S={slots:j.slots||[],rooms:j.rooms,classes:j.classes,prefs:j.prefs||{flip:true,v2:true}};normalize();saveAll();setCtxFromNow();toast('Données restaurées');renderBackup();
   }catch(_){toast("Ce fichier n'est pas une sauvegarde valide")}});
 
+/* ---------- points ---------- */
+let pList=[];try{pList=JSON.parse(localStorage.getItem('points-hist')||'[]').filter(Number.isInteger)}catch(e){}
+const pfr=h=>(h/2).toLocaleString('fr-FR');
+function renderPoints(){const t=pList.reduce((a,b)=>a+b,0);$('#psum').textContent=pfr(t);$('#phist').textContent=pList.map(pfr).join(' + ');try{localStorage.setItem('points-hist',JSON.stringify(pList))}catch(e){}}
+$('#ppad').innerHTML=[0,1,2,3,4,5,6,7,8,9].map(h=>h===9?'<span></span>':`<button class="pk" data-h="${h}" aria-label="Ajouter ${pfr(h)}">${pfr(h)}</button>`).join('');
+$('#ppad').addEventListener('click',e=>{const b=e.target.closest('[data-h]');if(!b)return;pList.push(+b.dataset.h);renderPoints();const s0=$('#psum');s0.classList.remove('pop');void s0.offsetWidth;s0.classList.add('pop')});
+$('#preset').addEventListener('click',()=>{pList=[];renderPoints()});
+
 /* ---------- navigation ---------- */
-const TABS=['plan','modifier','edt','classes','salles','sauvegarde'];
-const R={plan:renderShow,modifier:renderPlan,edt:renderEdt,classes:renderClasses,salles:renderRooms,sauvegarde:renderBackup};
-function route(){const h=location.hash.slice(1),t=TABS.includes(h)?h:'plan';
+const TABS=['accueil','points','plan','modifier','edt','classes','salles','sauvegarde'];
+const R={accueil:()=>{},points:renderPoints,plan:renderShow,modifier:renderPlan,edt:renderEdt,classes:renderClasses,salles:renderRooms,sauvegarde:renderBackup};
+function route(){const h=location.hash.slice(1),t=TABS.includes(h)?h:'accueil';
+  document.body.dataset.mode=t==='accueil'?'menu':t==='points'?'points':'plans';window.scrollTo(0,0);
   document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+t));
   document.querySelectorAll('.top nav a').forEach(a=>a.getAttribute('href')==='#'+t?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   if(t==='modifier'&&auto)setCtxFromNow();R[t]();}
