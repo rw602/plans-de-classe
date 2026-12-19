@@ -41,7 +41,8 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mu
 <style>
 .top{display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px;padding:8px max(4vw,14px);background:var(--board);color:#fff}
 .brand{font-weight:700;font-size:20px;display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;min-height:40px}
-body[data-mode=menu] .top,body[data-mode=points] .top,body[data-mode=todo] .top{display:none}
+body[data-mode=menu] .top,body[data-mode=points] .top,body[data-mode=todo] .top,body[data-mode=tirage] .top{display:none}
+body[data-mode=plans] .top nav a[data-g=c],body[data-mode=config] .top nav a[data-g=p]{display:none}
 .brand i{width:26px;height:18px;border-radius:3px;background:#143a6b;box-shadow:inset 0 -3px var(--chalk)}
 .top nav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
 .top nav a{flex:none;color:#fff;opacity:.82;text-decoration:none;padding:0 12px;min-height:44px;display:inline-flex;align-items:center;border-radius:8px;white-space:nowrap}
@@ -54,7 +55,7 @@ body[data-mode=menu] .top,body[data-mode=points] .top,body[data-mode=todo] .top{
   <a class="brand" href="#accueil"><i></i>‹ Trousse à outils</a>
   <div id="st">Chargement…</div>
   <nav aria-label="Sections">
-    <a href="#plan">Afficher le plan</a><a href="#modifier">Modifier les plans</a><a href="#edt">Import EDT</a><a href="#classes">Import élèves</a><a href="#salles">Paramétrage des salles</a><a href="#sauvegarde">Sauvegarde</a>
+    <a href="#plan" data-g="p">Afficher le plan</a><a href="#modifier" data-g="p">Modifier les plans</a><a href="#salles" data-g="p">Paramétrage des salles</a><a href="#edt" data-g="c">Import EDT</a><a href="#classes" data-g="c">Import élèves</a><a href="#sauvegarde" data-g="c">Sauvegarde</a>
   </nav>
 </header>
 
@@ -107,6 +108,7 @@ body[data-mode=menu] .top,body[data-mode=points] .top,body[data-mode=todo] .top{
 .menu h1{margin-bottom:10px}
 .tile{display:flex;align-items:center;gap:20px;padding:20px 22px;border-radius:18px;background:var(--pan);color:var(--ink);text-decoration:none;font-size:28px;font-weight:700;min-height:112px}
 .tile:active{background:var(--board);color:#fff}
+.tile.cfg{min-height:72px;font-size:21px;background:transparent;border:2px solid var(--line);margin-top:8px}.tile.cfg svg{width:40px;height:40px}
 .tile svg{width:64px;height:64px;flex:none}
 .pts{max-width:520px;margin:0 auto;min-height:calc(100vh - 54px);display:flex;flex-direction:column;gap:12px}
 .back{align-self:flex-start;color:var(--board);font-weight:700;text-decoration:none;min-height:40px;display:inline-flex;align-items:center}
@@ -124,6 +126,8 @@ body[data-mode=menu] .top,body[data-mode=points] .top,body[data-mode=todo] .top{
   <a class="tile" href="#plan"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="4" y="6" width="24" height="14" rx="3" fill="#efd7a6" stroke="#c8a45e"/><rect x="36" y="6" width="24" height="14" rx="3" fill="#efd7a6" stroke="#c8a45e"/><rect x="4" y="26" width="24" height="14" rx="3" fill="#efd7a6" stroke="#c8a45e"/><rect x="36" y="26" width="24" height="14" rx="3" fill="#efd7a6" stroke="#c8a45e"/><rect x="8" y="50" width="48" height="9" rx="2" fill="#1d4f91"/></svg>Plans</a>
   <a class="tile" href="#points"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="4" y="4" width="26" height="16" rx="4" fill="#1d4f91"/><rect x="34" y="4" width="26" height="16" rx="4" fill="#1d4f91" opacity=".55"/><rect x="4" y="24" width="26" height="16" rx="4" fill="#1d4f91"/><rect x="34" y="24" width="26" height="16" rx="4" fill="#1d4f91" opacity=".55"/><rect x="4" y="44" width="26" height="16" rx="4" fill="#1d4f91"/></svg>Points</a>
   <a class="tile" href="#todo"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="3" fill="none" stroke="#1d4f91" stroke-width="3"/><path d="M8.5 12l3 3 5-6" fill="none" stroke="#1d4f91" stroke-width="3" stroke-linecap="round"/><rect x="24" y="9" width="34" height="6" rx="3" fill="#1d4f91" opacity=".55"/><rect x="6" y="26" width="12" height="12" rx="3" fill="none" stroke="#1d4f91" stroke-width="3"/><rect x="24" y="29" width="34" height="6" rx="3" fill="#1d4f91" opacity=".55"/><rect x="6" y="46" width="12" height="12" rx="3" fill="none" stroke="#1d4f91" stroke-width="3"/><rect x="24" y="49" width="26" height="6" rx="3" fill="#1d4f91" opacity=".55"/></svg>To-do</a>
+  <a class="tile" href="#tirage"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="8" y="8" width="48" height="48" rx="10" fill="#1d4f91"/><circle cx="22" cy="22" r="5" fill="#fff"/><circle cx="42" cy="22" r="5" fill="#fff"/><circle cx="32" cy="32" r="5" fill="#fff"/><circle cx="22" cy="42" r="5" fill="#fff"/><circle cx="42" cy="42" r="5" fill="#fff"/></svg>Tirage au sort</a>
+  <a class="tile cfg" href="#edt"><svg viewBox="0 0 64 64" aria-hidden="true"><g stroke="#536072" stroke-width="5" stroke-linecap="round"><path d="M10 16h44M10 32h44M10 48h44"/></g><g fill="#fff" stroke="#536072" stroke-width="4"><circle cx="40" cy="16" r="6"/><circle cx="22" cy="32" r="6"/><circle cx="44" cy="48" r="6"/></g></svg>Configuration</a>
 </div></section>
 <section class="view" id="v-points"><div class="pts"><div class="row" style="justify-content:space-between"><a class="back" href="#accueil">‹ Trousse à outils</a><label class="pmax">Max <input type="range" id="pmax" min="1" max="10" step="0.5"> <b id="pmaxv">4</b></label></div>
   <div class="pts-total"><div id="psum" aria-live="polite">0</div><div id="phist"></div></div>
@@ -145,6 +149,14 @@ body[data-mode=menu] .top,body[data-mode=points] .top,body[data-mode=todo] .top{
 .link{border:0;background:none;color:var(--board);font:inherit;font-weight:700;cursor:pointer;padding:6px 0;min-height:40px;align-self:flex-start}
 </style>
 <section class="view" id="v-todo"></section>
+<style>
+.tname{min-height:2.4em;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-size:clamp(34px,10vw,64px);font-weight:700;line-height:1.1;color:var(--board);padding:10px 0}
+.tname small{display:block;font-size:.5em;color:var(--ink)}
+.tname.spin{color:var(--mut)}
+.tgo{min-height:76px;border:0;border-radius:18px;background:var(--board);color:#fff;font:inherit;font-size:24px;font-weight:700;cursor:pointer;touch-action:manipulation}
+.tgo:disabled{opacity:.45}
+</style>
+<section class="view" id="v-tirage"></section>
 <section class="view" id="v-plan" aria-live="polite"></section>
 <section class="view" id="v-modifier"></section>
 
@@ -690,7 +702,7 @@ async function importCsvInto(c,file){
 function renderClasses(){
   const v=$('#v-classes'),L=edtClasses();if(!L.some(x=>x.id===selC))selC=(L[0]||{}).id;const c=cById(selC);
   const head=`<h1 class="ttl" style="margin-bottom:16px">Import élèves</h1>`,H=edtClasses(true);
-  const hidHtml=H.length?`<div class="note" style="margin:22px 0 0">Masquées (pas de plan) : ${H.map(x=>`<button class="b" data-unhide="${x.id}">${esc(x.name)} : afficher</button>`).join('')}</div>`:'';
+  const hidHtml=H.length?`<div class="note" style="margin:22px 0 0">Masquées : ${H.map(x=>`<button class="b" data-unhide="${x.id}">${esc(x.name)} : afficher</button>`).join('')}</div>`:'';
   if(!c){v.innerHTML=head+(S.slots.length?'<p class="mut">Toutes les classes sont masquées.</p>':noEdt)+hidHtml;return}
   const nm=s=>esc((s.prenom+' '+s.nom).trim()),opts=c.students.map(s=>`<option value="${s.id}">${nm(s)}</option>`).join('');
   v.innerHTML=`${head}<div class="tabs">${L.map(x=>`<button class="li${x.id===selC?' on':''}" data-c="${x.id}"><span>${esc(x.name)}</span><span>${x.students.length}</span></button>`).join('')}</div>
@@ -703,7 +715,7 @@ function renderClasses(){
     ${c.students.length>1?`<div class="card"><h2>Élèves à séparer</h2>
       <ul class="pairs">${c.sep.map(([a,b],i)=>{const A=c.students.find(s=>s.id===a),B=c.students.find(s=>s.id===b);return A&&B?`<li><span>${nm(A)} et ${nm(B)}</span><button class="b" data-dsep="${i}">Retirer</button></li>`:''}).join('')}</ul>
       <div class="sepf"><select id="sa" aria-label="Premier élève">${opts}</select><select id="sb" aria-label="Second élève">${opts}</select><button class="b" data-a="addsep">Ajouter</button></div></div>`:''}
-    <div><button class="b" data-a="hidec">Masquer cette classe (pas de plan)</button></div>
+    <div><button class="b" data-a="hidec">Masquer cette classe</button></div>
   </div>${hidHtml}`;
 }
 const cv2=$('#v-classes');
@@ -831,11 +843,44 @@ $('#v-todo').addEventListener('keydown',e=>{if(e.target.id==='tdnew'&&e.key==='E
 $('#dlg').addEventListener('submit',e=>{if(e.target.id!=='tdf')return;e.preventDefault();
   S.todo.items.unshift({id:rid(),cat:e.target.dataset.cat,txt:$('#tdtxt').value.trim(),done:false,t:Date.now()});save('todo');closeDlg();renderTodo()});
 
+/* ---------- tirage au sort ---------- */
+let tirCls=null,tirLast=null,tirAbs={},tirDrawn={};try{tirDrawn=JSON.parse(localStorage.getItem('tirage-v1')||'{}')||{}}catch(e){}
+const tirSave=()=>{try{localStorage.setItem('tirage-v1',JSON.stringify(tirDrawn))}catch(e){}};
+function renderTirage(){
+  const v=$('#v-tirage'),L=edtClasses(),back='<a class="back" href="#accueil">‹ Trousse à outils</a>';
+  if(!L.length){v.innerHTML=`<div class="td">${back}<p class="mut">Aucune classe.</p><a class="b pri" href="#edt" style="align-self:flex-start">Configuration</a></div>`;return}
+  if(!L.some(c=>c.id===tirCls)){const f=findCurrent();tirCls=(f&&L.some(c=>c.id===f.slot.cls))?f.slot.cls:L[0].id;tirLast=null}
+  const c=cById(tirCls),ids=new Set(c.students.map(s=>s.id)),drawn=(tirDrawn[c.id]||[]).filter(id=>ids.has(id)),abs=(tirAbs[c.id]||[]).filter(id=>ids.has(id)&&!drawn.includes(id)),left=c.students.length-drawn.length-abs.length;
+  const nm=s=>s?`${esc(s.prenom)}<small>${esc(s.nom)}</small>`:'';
+  const last=tirLast&&c.students.find(s=>s.id===tirLast);
+  v.innerHTML=`<div class="td">${back}
+    <div class="tabs" style="margin:0">${L.map(x=>`<button class="li${x.id===c.id?' on':''}" data-tc="${x.id}"><span>${esc(x.name)}</span></button>`).join('')}</div>
+    <div class="tname" id="tname">${last?nm(last):c.students.length?'':'Aucun élève'}</div>
+    ${c.students.length?`<button class="tgo" data-a="tgo"${left?'':' disabled'}>${left?'Tirer au sort':'Tout le monde est passé'}</button>
+    <div class="row" style="justify-content:space-between"><span class="mut">${left} restant${left>1?'s':''} sur ${c.students.length}</span>
+      <span class="row">${last?'<button class="b" data-a="tabs">Absent : un autre</button>':''}<button class="b" data-a="treset"${drawn.length||abs.length?'':' disabled'}>Recommencer</button></span></div>
+    ${drawn.length?`<p class="mut" style="margin:0;font-size:15px">Déjà passés : ${drawn.map(id=>{const s=c.students.find(x=>x.id===id);return esc((s.prenom+' '+s.nom).trim())}).join(', ')}</p>`:''}${abs.length?`<p class="mut" style="margin:0;font-size:15px">Absents : ${abs.map(id=>{const s=c.students.find(x=>x.id===id);return esc((s.prenom+' '+s.nom).trim())}).join(', ')}</p>`:''}`:'<a class="b pri" href="#classes" style="align-self:flex-start">Importer les élèves</a>'}</div>`;
+}
+function tirDraw(){
+  const c=cById(tirCls);if(!c)return;const done=new Set(tirDrawn[c.id]||[]),ab=new Set(tirAbs[c.id]||[]),pool=c.students.filter(s=>!done.has(s.id)&&!ab.has(s.id));if(!pool.length)return;
+  const pick=pool[Math.random()*pool.length|0];tirDrawn[c.id]=[...done,pick.id];tirSave();tirLast=pick.id;
+  const el=$('#tname'),btn=$('#v-tirage [data-a="tgo"]');
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches||pool.length<2||!el){renderTirage();return}
+  if(btn)btn.disabled=true;el.classList.add('spin');let n=0;
+  const tm=setInterval(()=>{const s=pool[Math.random()*pool.length|0];el.innerHTML=`${esc(s.prenom)}<small>${esc(s.nom)}</small>`;if(++n>=12){clearInterval(tm);renderTirage()}},55);
+}
+$('#v-tirage').addEventListener('click',e=>{const t=e.target.closest('[data-tc],[data-a]');if(!t)return;
+  if(t.dataset.tc){tirCls=t.dataset.tc;tirLast=null;return renderTirage()}
+  const a=t.dataset.a;
+  if(a==='tgo')return tirDraw();
+  if(a==='tabs'){if(tirLast){tirDrawn[tirCls]=(tirDrawn[tirCls]||[]).filter(id=>id!==tirLast);tirAbs[tirCls]=[...(tirAbs[tirCls]||[]),tirLast];tirSave()}return tirDraw()}
+  if(a==='treset'){tirDrawn[tirCls]=[];tirAbs[tirCls]=[];tirSave();tirLast=null;return renderTirage()}});
+
 /* ---------- navigation ---------- */
-const TABS=['accueil','points','todo','plan','modifier','edt','classes','salles','sauvegarde'];
-const R={accueil:()=>{},points:renderPoints,todo:renderTodo,plan:renderShow,modifier:renderPlan,edt:renderEdt,classes:renderClasses,salles:renderRooms,sauvegarde:renderBackup};
+const TABS=['accueil','points','todo','tirage','plan','modifier','edt','classes','salles','sauvegarde'];
+const R={accueil:()=>{},points:renderPoints,todo:renderTodo,tirage:renderTirage,plan:renderShow,modifier:renderPlan,edt:renderEdt,classes:renderClasses,salles:renderRooms,sauvegarde:renderBackup};
 function route(){const h=location.hash.slice(1),t=TABS.includes(h)?h:'accueil';
-  document.body.dataset.mode=t==='accueil'?'menu':t==='points'?'points':t==='todo'?'todo':'plans';window.scrollTo(0,0);
+  document.body.dataset.mode=t==='accueil'?'menu':['points','todo','tirage'].includes(t)?t:['edt','classes','sauvegarde'].includes(t)?'config':'plans';window.scrollTo(0,0);
   document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+t));
   document.querySelectorAll('.top nav a').forEach(a=>a.getAttribute('href')==='#'+t?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   if(t==='modifier'&&auto)setCtxFromNow();R[t]();}
