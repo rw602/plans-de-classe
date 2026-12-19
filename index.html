@@ -41,7 +41,7 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mu
 <style>
 .top{display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px;padding:8px max(4vw,14px);background:var(--board);color:#fff}
 .brand{font-weight:700;font-size:20px;display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;min-height:40px}
-body[data-mode=menu] .top,body[data-mode=points] .top{display:none}
+body[data-mode=menu] .top,body[data-mode=points] .top,body[data-mode=todo] .top{display:none}
 .brand i{width:26px;height:18px;border-radius:3px;background:#143a6b;box-shadow:inset 0 -3px var(--chalk)}
 .top nav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
 .top nav a{flex:none;color:#fff;opacity:.82;text-decoration:none;padding:0 12px;min-height:44px;display:inline-flex;align-items:center;border-radius:8px;white-space:nowrap}
@@ -123,10 +123,28 @@ body[data-mode=menu] .top,body[data-mode=points] .top{display:none}
 <section class="view" id="v-accueil"><div class="menu"><h1 class="ttl">Trousse à outils</h1>
   <a class="tile" href="#plan"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="4" y="6" width="24" height="14" rx="3" fill="#efd7a6" stroke="#c8a45e"/><rect x="36" y="6" width="24" height="14" rx="3" fill="#efd7a6" stroke="#c8a45e"/><rect x="4" y="26" width="24" height="14" rx="3" fill="#efd7a6" stroke="#c8a45e"/><rect x="36" y="26" width="24" height="14" rx="3" fill="#efd7a6" stroke="#c8a45e"/><rect x="8" y="50" width="48" height="9" rx="2" fill="#1d4f91"/></svg>Plans</a>
   <a class="tile" href="#points"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="4" y="4" width="26" height="16" rx="4" fill="#1d4f91"/><rect x="34" y="4" width="26" height="16" rx="4" fill="#1d4f91" opacity=".55"/><rect x="4" y="24" width="26" height="16" rx="4" fill="#1d4f91"/><rect x="34" y="24" width="26" height="16" rx="4" fill="#1d4f91" opacity=".55"/><rect x="4" y="44" width="26" height="16" rx="4" fill="#1d4f91"/></svg>Points</a>
+  <a class="tile" href="#todo"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="3" fill="none" stroke="#1d4f91" stroke-width="3"/><path d="M8.5 12l3 3 5-6" fill="none" stroke="#1d4f91" stroke-width="3" stroke-linecap="round"/><rect x="24" y="9" width="34" height="6" rx="3" fill="#1d4f91" opacity=".55"/><rect x="6" y="26" width="12" height="12" rx="3" fill="none" stroke="#1d4f91" stroke-width="3"/><rect x="24" y="29" width="34" height="6" rx="3" fill="#1d4f91" opacity=".55"/><rect x="6" y="46" width="12" height="12" rx="3" fill="none" stroke="#1d4f91" stroke-width="3"/><rect x="24" y="49" width="26" height="6" rx="3" fill="#1d4f91" opacity=".55"/></svg>To-do</a>
 </div></section>
-<section class="view" id="v-points"><div class="pts"><a class="back" href="#accueil">‹ Trousse à outils</a>
+<section class="view" id="v-points"><div class="pts"><div class="row" style="justify-content:space-between"><a class="back" href="#accueil">‹ Trousse à outils</a><label class="pmax">Max <input type="range" id="pmax" min="1" max="10" step="0.5"> <b id="pmaxv">4</b></label></div>
   <div class="pts-total"><div id="psum" aria-live="polite">0</div><div id="phist"></div></div>
   <div class="ppad" id="ppad"></div><button id="preset">Remise à zéro</button></div></section>
+<style>
+.pmax{display:flex;align-items:center;gap:8px;color:var(--mut);font-size:15px}.pmax input{width:130px;min-height:32px;padding:0;accent-color:var(--board)}.pmax b{color:var(--ink);min-width:2.2em;font-variant-numeric:tabular-nums}
+.ppad.dense{gap:7px}.ppad.dense .pk{min-height:40px;font-size:22px;border-radius:12px}
+.td{max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+.tdb{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tdb button{position:relative;min-height:64px;border:0;border-radius:16px;background:var(--pan);color:var(--ink);font:inherit;font-size:19px;font-weight:700;cursor:pointer;padding:6px 10px;touch-action:manipulation}
+.tdb button:active{background:var(--board);color:#fff}
+.tdb.edit button{outline:2px dashed var(--bad);outline-offset:-2px}
+.tdb.edit button::after{content:"✕";position:absolute;top:4px;right:10px;font-size:14px;color:var(--bad)}
+.tdl{list-style:none;margin:0;padding:0}
+.tdl li{display:flex;align-items:center;gap:12px;padding:10px 2px;border-bottom:1px solid var(--line)}
+.tdl li span{flex:1}.tdl li b{display:block}.tdl li small{color:var(--mut);font-size:15px}
+.tdl li.done span{opacity:.5;text-decoration:line-through}
+.tdl .x{border:0;background:none;color:var(--mut);font-size:18px;min-width:40px;min-height:40px;cursor:pointer}
+.link{border:0;background:none;color:var(--board);font:inherit;font-weight:700;cursor:pointer;padding:6px 0;min-height:40px;align-self:flex-start}
+</style>
+<section class="view" id="v-todo"></section>
 <section class="view" id="v-plan" aria-live="polite"></section>
 <section class="view" id="v-modifier"></section>
 
@@ -192,14 +210,15 @@ const hm=d=>pad(d.getHours())+':'+pad(d.getMinutes());
 const mins=s=>{const [h,m]=s.split(':').map(Number);return h*60+m};
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const DAYS=['','Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi','Dimanche'];
-const PARTS=['slots','rooms','classes','prefs'];
-const DOC={slots:'edt',rooms:'rooms',classes:'classes',prefs:'prefs'};
+const PARTS=['slots','rooms','classes','prefs','todo'];
+const DOC={slots:'edt',rooms:'rooms',classes:'classes',prefs:'prefs',todo:'todo'};
 let S={slots:[],rooms:[],classes:[],prefs:{flip:true,v2:true}};
 
 /* ---------- stockage ---------- */
 function normalize(){
   for(const p of ['slots','rooms','classes'])if(!Array.isArray(S[p]))S[p]=[];
   if(!S.prefs||typeof S.prefs!=='object')S.prefs={flip:false};
+  if(!S.todo||typeof S.todo!=='object')S.todo={};if(!Array.isArray(S.todo.buttons))S.todo.buttons=['Correction','Cours','Exercices','Envoyer corrigé'];if(!Array.isArray(S.todo.items))S.todo.items=[];
   S.classes.forEach(c=>{c.students=c.students||[];c.plans=c.plans||{};c.sep=c.sep||[]});
   S.rooms.forEach(r=>{r.seats=r.seats||[]});
   S.slots.forEach(s=>{if(s.sem==='paires')s.sem='A';else if(s.sem==='impaires')s.sem='B';else if(s.sem!=='A'&&s.sem!=='B')s.sem='toutes'});
@@ -561,7 +580,7 @@ function renderEdt(){
 function applyImport(replace){
   const boxes=[...document.querySelectorAll('[data-ic]')],keep=new Set(boxes.filter(x=>x.checked).map(x=>x.dataset.ic));
   const rows=imp.groups.filter(g=>keep.has(g.cls));
-  if(S.prefs.demo){S={slots:[],rooms:[],classes:[],prefs:{flip:!!S.prefs.flip}};replace=true}
+  if(S.prefs.demo){S={slots:[],rooms:[],classes:[],prefs:{flip:!!S.prefs.flip},todo:S.todo};replace=true}
   const slots=rows.map(g=>{const c=classByName(g.cls,true),r=g.room?roomByName(g.room,true):null;return{id:rid(),d:g.d,s:g.s,e:g.e,cls:c.id,room:r?r.id:'',lab:g.lab,sem:g.sem}});
   S.slots=replace?slots:S.slots.concat(slots);
   const P=S.prefs;if(replace){P.weeksA=imp.weeksA;P.weeksB=imp.weeksB}else{P.weeksA=[...new Set((P.weeksA||[]).concat(imp.weeksA))];P.weeksB=[...new Set((P.weeksB||[]).concat(imp.weeksB))]}
@@ -766,26 +785,57 @@ function renderBackup(){
 const bv=$('#v-sauvegarde');
 bv.addEventListener('click',async e=>{const t=e.target.closest('[data-a]');if(!t)return;const a=t.dataset.a,js=JSON.stringify(S);
   if(a==='dl'){const r0=await saveFile('plans-de-classe-'+new Date().toLocaleDateString('fr-FR').replace(/\//g,'-')+'.json',js,'application/json');if(r0==='ok'){S.prefs.lastBackup=Date.now();save('prefs');toast('Sauvegarde enregistrée');renderBackup()}else if(r0==='fail')toast('Enregistrement impossible ici')}
-  if(a==='all'&&await ask('Effacer toutes les données de la page ?','Tout effacer',true)){S={slots:[],rooms:[],classes:[],prefs:{flip:true,v2:true}};saveAll();renderBackup()}});
+  if(a==='all'&&await ask('Effacer toutes les données de la page ?','Tout effacer',true)){S={slots:[],rooms:[],classes:[],prefs:{flip:true,v2:true},todo:S.todo};saveAll();renderBackup()}});
 bv.addEventListener('change',async e=>{if(e.target.id!=='rest')return;const f=e.target.files[0];if(!f)return;
   try{const j=JSON.parse(await f.text());if(!Array.isArray(j.classes)||!Array.isArray(j.rooms))throw 0;
     if(!await ask('Remplacer toutes vos données par celles du fichier ?','Restaurer',true))return;
-    S={slots:j.slots||[],rooms:j.rooms,classes:j.classes,prefs:j.prefs||{flip:true,v2:true}};normalize();saveAll();setCtxFromNow();toast('Données restaurées');renderBackup();
+    S={slots:j.slots||[],rooms:j.rooms,classes:j.classes,prefs:j.prefs||{flip:true,v2:true},todo:j.todo||S.todo};normalize();saveAll();setCtxFromNow();toast('Données restaurées');renderBackup();
   }catch(_){toast("Ce fichier n'est pas une sauvegarde valide")}});
 
 /* ---------- points ---------- */
 let pList=[];try{pList=JSON.parse(localStorage.getItem('points-hist')||'[]').filter(Number.isInteger)}catch(e){}
 const pfr=h=>(h/2).toLocaleString('fr-FR');
 function renderPoints(){const t=pList.reduce((a,b)=>a+b,0);$('#psum').textContent=pfr(t);$('#phist').textContent=pList.map(pfr).join(' + ');try{localStorage.setItem('points-hist',JSON.stringify(pList))}catch(e){}}
-$('#ppad').innerHTML=[0,1,2,3,4,5,6,7,8,9].map(h=>h===9?'<span></span>':`<button class="pk" data-h="${h}" aria-label="Ajouter ${pfr(h)}">${pfr(h)}</button>`).join('');
+let pMax=8;try{pMax=Math.min(20,Math.max(2,parseInt(localStorage.getItem('points-max')||'8',10)||8))}catch(e){}
+function buildPad(){const rows=Math.floor(pMax/2)+1;let h='';
+  for(let i=0;i<rows;i++)for(const v of [2*i,2*i+1])h+=v<=pMax?`<button class="pk" data-h="${v}" aria-label="Ajouter ${pfr(v)}">${pfr(v)}</button>`:'<span></span>';
+  $('#ppad').innerHTML=h;$('#ppad').classList.toggle('dense',rows>6);$('#pmax').value=pMax/2;$('#pmaxv').textContent=pfr(pMax)}
+buildPad();
+$('#pmax').addEventListener('input',e=>{pMax=Math.round(+e.target.value*2);try{localStorage.setItem('points-max',String(pMax))}catch(_){}buildPad()});
 $('#ppad').addEventListener('click',e=>{const b=e.target.closest('[data-h]');if(!b)return;pList.push(+b.dataset.h);renderPoints();const s0=$('#psum');s0.classList.remove('pop');void s0.offsetWidth;s0.classList.add('pop')});
 $('#preset').addEventListener('click',()=>{pList=[];renderPoints()});
 
+/* ---------- to-do ---------- */
+let tdEdit=false;
+function renderTodo(){
+  const T=S.todo,open=T.items.filter(x=>!x.done),done=T.items.filter(x=>x.done);
+  const li=x=>`<li class="${x.done?'done':''}"><input type="checkbox" data-tk="${x.id}"${x.done?' checked':''} aria-label="Fait"><span><b>${esc(x.cat)}</b>${x.txt?`<small>${esc(x.txt)}</small>`:''}</span><button class="x" data-td="${x.id}" aria-label="Supprimer">✕</button></li>`;
+  $('#v-todo').innerHTML=`<div class="td"><a class="back" href="#accueil">‹ Trousse à outils</a>
+    <div class="tdb${tdEdit?' edit':''}">${T.buttons.map((b,i)=>`<button data-tb="${i}">${esc(b)}</button>`).join('')}</div>
+    ${tdEdit?`<div class="row" style="flex-wrap:nowrap"><input id="tdnew" placeholder="Nouveau bouton" maxlength="40"><button class="b pri" data-a="tdadd">Ajouter</button></div><button class="link" data-a="tdedit">Terminé</button>`:'<button class="link" data-a="tdedit">Modifier les boutons</button>'}
+    ${open.length?`<ul class="tdl">${open.map(li).join('')}</ul>`:'<p class="mut" style="margin:0">Rien à faire.</p>'}
+    ${done.length?`<ul class="tdl">${done.map(li).join('')}</ul><button class="link" data-a="tdclear">Effacer les tâches faites</button>`:''}</div>`;
+}
+$('#v-todo').addEventListener('click',e=>{const t=e.target.closest('[data-tb],[data-td],[data-a]');if(!t)return;const T=S.todo;
+  if(t.dataset.tb!==undefined){const i=+t.dataset.tb;
+    if(tdEdit){T.buttons.splice(i,1);save('todo');return renderTodo()}
+    const cat=T.buttons[i];
+    openDlg(`<h2>${esc(cat)}</h2><form id="tdf" data-cat="${esc(cat)}" style="display:flex;flex-direction:column;gap:12px"><input id="tdtxt" placeholder="Précision (facultatif)" maxlength="200" autocomplete="off"><div class="row"><button class="b pri">Ajouter</button><button type="button" class="b" data-r="0">Annuler</button></div></form>`);return}
+  if(t.dataset.td){T.items=T.items.filter(x=>x.id!==t.dataset.td);save('todo');return renderTodo()}
+  const a=t.dataset.a;
+  if(a==='tdedit'){tdEdit=!tdEdit;return renderTodo()}
+  if(a==='tdadd'){const v=$('#tdnew').value.trim();if(v&&!T.buttons.includes(v)){T.buttons.push(v);save('todo')}renderTodo();const n=$('#tdnew');if(n)n.focus();return}
+  if(a==='tdclear'){T.items=T.items.filter(x=>!x.done);save('todo');return renderTodo()}});
+$('#v-todo').addEventListener('change',e=>{const t=e.target;if(!t.dataset.tk)return;const x=S.todo.items.find(y=>y.id===t.dataset.tk);if(x){x.done=t.checked;save('todo');renderTodo()}});
+$('#v-todo').addEventListener('keydown',e=>{if(e.target.id==='tdnew'&&e.key==='Enter'){e.preventDefault();$('#v-todo [data-a="tdadd"]').click()}});
+$('#dlg').addEventListener('submit',e=>{if(e.target.id!=='tdf')return;e.preventDefault();
+  S.todo.items.unshift({id:rid(),cat:e.target.dataset.cat,txt:$('#tdtxt').value.trim(),done:false,t:Date.now()});save('todo');closeDlg();renderTodo()});
+
 /* ---------- navigation ---------- */
-const TABS=['accueil','points','plan','modifier','edt','classes','salles','sauvegarde'];
-const R={accueil:()=>{},points:renderPoints,plan:renderShow,modifier:renderPlan,edt:renderEdt,classes:renderClasses,salles:renderRooms,sauvegarde:renderBackup};
+const TABS=['accueil','points','todo','plan','modifier','edt','classes','salles','sauvegarde'];
+const R={accueil:()=>{},points:renderPoints,todo:renderTodo,plan:renderShow,modifier:renderPlan,edt:renderEdt,classes:renderClasses,salles:renderRooms,sauvegarde:renderBackup};
 function route(){const h=location.hash.slice(1),t=TABS.includes(h)?h:'accueil';
-  document.body.dataset.mode=t==='accueil'?'menu':t==='points'?'points':'plans';window.scrollTo(0,0);
+  document.body.dataset.mode=t==='accueil'?'menu':t==='points'?'points':t==='todo'?'todo':'plans';window.scrollTo(0,0);
   document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+t));
   document.querySelectorAll('.top nav a').forEach(a=>a.getAttribute('href')==='#'+t?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   if(t==='modifier'&&auto)setCtxFromNow();R[t]();}
